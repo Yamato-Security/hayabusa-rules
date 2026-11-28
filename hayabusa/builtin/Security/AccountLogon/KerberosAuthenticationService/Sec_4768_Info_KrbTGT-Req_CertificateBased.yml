@@ -4,14 +4,13 @@ modified: 2026-11-29
 
 title: Certificate-Based Kerberos TGT Requested
 details: 'TgtUser: %TargetUserName% ¦ Domain: %TargetDomainName% ¦ SrcIP: %IpAddress% ¦ PreAuthType: %PreAuthType% ¦ TktOptions: %TicketOptions% ¦ TktEncType: %TicketEncryptionType% ¦ CertIssuer: %CertIssuerName% ¦ CertSerial: %CertSerialNumber% ¦ CertThumbprint: %CertThumbprint%'
-description: >-
-    Records a successful Security 4768 TGT request with PKINIT type 16 and a populated
-    certificate thumbprint. The rule excludes the listed loopback addresses. Smart-card
-    sign-ins and Windows Hello for Business certificate trust can produce the same event.
-    Investigate unexpected certificates, accounts or source hosts. Where CA issuance
-    auditing is available, look up the certificate serial on the issuing CA and use its
-    Request ID to correlate events 4886 and 4887. Offline forgery and Shadow Credentials
-    can produce this authentication without a corresponding CA issuance record.
+description: |
+    Records a successful Security 4768 TGT request with PKINIT type 16 and a populated certificate thumbprint.
+    The rule excludes the listed loopback addresses.
+    Smart-card sign-ins and Windows Hello for Business certificate trust can produce the same event.
+    Investigate unexpected certificates, accounts or source hosts.
+    Where CA issuance auditing is available, look up the certificate serial on the issuing CA and use its Request ID to correlate events 4886 and 4887.
+    Offline forgery and Shadow Credentials can produce this authentication without a corresponding CA issuance record.
 
 id: bf1f5d78-f393-42ae-9fb2-ab942461f98a
 level: informational
