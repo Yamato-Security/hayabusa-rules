@@ -4,6 +4,7 @@
 
 - `pivot-keywords-list` now writes four files: `Users` (`SubjectUserName`, `TargetUserName` and `User` combined), `IP Addresses` (all source and destination IP address fields combined), `Processes` and `Command Lines`. The logon ID and `Source Computers` (`WorkstationName`) categories are removed: logon IDs only mean something with their host and logon time, and workstation names were mostly random names from brute-force attempts. (@YamatoSecurity)
 - Add scoped Defender `Old_Value` and `Feature_Name` aliases for the raw `Old Value` and `Feature Name` fields. Keep Security and SMB field names unchanged. (sigma-to-hayabusa-converter #57) (@YamatoSecurity)
+- Fixed and extended `config/windows_versions.csv`, which `computer-metrics` uses to name the Windows version: corrected the Windows 10 21H2 and 22H2 rows, added Windows 10 1511, 1703 and 1909 and Windows 11 25H2, 26H1 and 26H2, and labelled builds 14393 and 17763 as Windows 10 1607 and 1809 as well as Server 2016 and 2019. (#1127) (@GTosetti)
 
 ## v3.5.0 [2025/09/16]
 
