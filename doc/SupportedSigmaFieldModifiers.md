@@ -26,8 +26,8 @@
 | gte                           |             0 |                0 |
 | lt                            |             0 |                0 |
 | lte                           |             0 |                0 |
-| re                            |           189 |               11 |
-| reǀi                          |             5 |                0 |
+| re                            |           174 |               11 |
+| reǀi                          |            20 |                0 |
 | reǀm                          |             0 |                0 |
 | reǀs                          |             0 |                0 |
 | startswith                    |           569 |                6 |
@@ -58,5 +58,5 @@ Currently, everything is supported.
 
 
 This document is being dynamically updated based on the latest rules.  
-Last Update: 2026/11/28  
+Last Update: 2026/12/02  
 Author: Fukusuke Takahashi
