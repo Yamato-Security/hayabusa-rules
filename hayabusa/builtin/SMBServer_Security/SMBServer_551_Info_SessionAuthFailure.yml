@@ -1,0 +1,27 @@
+title: SMB Session Authentication Failure
+id: 2d340eee-63bd-4d30-8925-46f895c62889
+status: experimental
+description: >-
+    Detects SMB session authentication failures recorded as Event ID 551 in
+    Microsoft-Windows-SMBServer/Security. This informational rule retains
+    individual failures for investigation. It does not establish password
+    guessing or compromise by itself.
+references:
+    - https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Cyber-Security/SiSyPHuS/AP10/Logging_Configuration_Guideline.pdf?__blob=publicationFile&v=5
+author: Kenya31
+date: 2026-11-04
+modified: 2026-12-06
+logsource:
+    product: windows
+    service: smbserver-security
+    definition: Requires the Microsoft-Windows-SMBServer/Security event log.
+detection:
+    selection:
+        Channel: Microsoft-Windows-SMBServer/Security
+        EventID: 551
+    condition: selection
+falsepositives:
+    - Legitimate users entering incorrect credentials
+    - Stale saved credentials or authentication configuration issues
+level: informational
+ruletype: Hayabusa
