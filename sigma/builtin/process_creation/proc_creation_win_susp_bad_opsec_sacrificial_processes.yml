@@ -20,7 +20,7 @@ references:
     - https://learn.microsoft.com/en-us/dotnet/framework/tools/regsvcs-exe-net-services-installation-tool
 author: Oleg Kolesnikov @securonix invrep_de, oscd.community, Florian Roth (Nextron Systems), Christian Burkard (Nextron Systems)
 date: 2020-10-23
-modified: 2024-08-15
+modified: 2026-12-01
 tags:
     - attack.stealth
     - attack.t1218.011
@@ -32,28 +32,56 @@ detection:
         EventID: 4688
         Channel: Security
     selection_werfault:
-        CommandLine|endswith: WerFault.exe
+        CommandLine|endswith:
+            - WerFault.exe
+            - 'WerFault.exe '
+            - WerFault.exe"
+            - 'WerFault.exe" '
         NewProcessName|endswith: \WerFault.exe
     selection_rundll32:
-        CommandLine|endswith: rundll32.exe
+        CommandLine|endswith:
+            - rundll32.exe
+            - 'rundll32.exe '
+            - rundll32.exe"
+            - 'rundll32.exe" '
         NewProcessName|endswith: \rundll32.exe
     selection_regsvcs:
-        CommandLine|endswith: regsvcs.exe
+        CommandLine|endswith:
+            - regsvcs.exe
+            - 'regsvcs.exe '
+            - regsvcs.exe"
+            - 'regsvcs.exe" '
         NewProcessName|endswith: \regsvcs.exe
     selection_regasm:
-        CommandLine|endswith: regasm.exe
+        CommandLine|endswith:
+            - regasm.exe
+            - 'regasm.exe '
+            - regasm.exe"
+            - 'regasm.exe" '
         NewProcessName|endswith: \regasm.exe
     selection_regsvr32:
-        CommandLine|endswith: regsvr32.exe
+        CommandLine|endswith:
+            - regsvr32.exe
+            - 'regsvr32.exe '
+            - regsvr32.exe"
+            - 'regsvr32.exe" '
         NewProcessName|endswith: \regsvr32.exe
     filter_optional_edge_update:
-        CommandLine|endswith: rundll32.exe
+        CommandLine|endswith:
+            - rundll32.exe
+            - 'rundll32.exe '
+            - rundll32.exe"
+            - 'rundll32.exe" '
         ParentProcessName|contains: \AppData\Local\Microsoft\EdgeUpdate\Install\{
         NewProcessName|endswith: \rundll32.exe
     filter_optional_chromium_installer:
         # As reported in https://github.com/SigmaHQ/sigma/issues/4570 and others
         ParentCommandLine|contains: '--uninstall '
-        CommandLine|endswith: rundll32.exe
+        CommandLine|endswith:
+            - rundll32.exe
+            - 'rundll32.exe '
+            - rundll32.exe"
+            - 'rundll32.exe" '
         ParentProcessName|contains:
             - \AppData\Local\BraveSoftware\Brave-Browser\Application\
             - \AppData\Local\Google\Chrome\Application\

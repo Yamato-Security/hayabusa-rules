@@ -1,5 +1,5 @@
 title: UAC Bypass Via Wsreset
-id: 95ca0984-3622-ee0b-d0b7-4bf861f58030
+id: d1d05c4c-896d-8581-b50e-0a12c8794157
 related:
     - id: 6ea3bf32-9680-422d-9f50-e90716b12a66
       type: derived
@@ -10,20 +10,21 @@ references:
     - https://lolbas-project.github.io/lolbas/Binaries/Wsreset
 author: oscd.community, Dmitry Uchakin
 date: 2020-10-07
-modified: 2021-11-27
+modified: 2026-12-01
 tags:
     - attack.privilege-escalation
     - attack.t1548.002
+    - sysmon
 logsource:
-    category: registry_event
+    category: registry_set
     product: windows
 detection:
-    registry_event:
-        EventID: 4657
-        Channel: Security
+    registry_set:
+        EventID: 13
+        Channel: Microsoft-Windows-Sysmon/Operational
     selection:
-        ObjectName|endswith: \AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\Shell\open\command
-    condition: registry_event and selection
+        TargetObject|endswith: \AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\Shell\open\command\(Default)
+    condition: registry_set and selection
 falsepositives:
     - Unknown
 level: high
