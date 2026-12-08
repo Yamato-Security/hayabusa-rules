@@ -6,11 +6,11 @@
 | base64ǀcontains               |             1 |                0 |
 | cased                         |             0 |                0 |
 | cidr                          |            36 |                0 |
-| contains                      |          3135 |               23 |
+| contains                      |          3132 |               23 |
 | containsǀall                  |          1095 |                8 |
 | containsǀcased                |             0 |                0 |
 | containsǀexpand               |             3 |                0 |
-| containsǀwindash              |           111 |                0 |
+| containsǀwindash              |           113 |                0 |
 | endswith                      |          3339 |              283 |
 | endswithfield                 |             0 |                0 |
 | endswithǀcased                |             0 |                0 |
@@ -58,5 +58,5 @@ Currently, everything is supported.
 
 
 This document is being dynamically updated based on the latest rules.  
-Last Update: 2026/12/07  
+Last Update: 2026/12/08  
 Author: Fukusuke Takahashi
