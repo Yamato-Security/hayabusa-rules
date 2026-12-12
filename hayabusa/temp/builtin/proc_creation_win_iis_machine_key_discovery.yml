@@ -1,11 +1,12 @@
 # Temporary copy of SigmaHQ pull request #6750, which is not merged yet (2026-12-12).
 # Delete this file and its config/exclude_rules.txt entry after the upstream rule is merged.
+# Status raised from experimental to test so that the default Core rule set loads this high-level rule.
 title: ASP.NET Machine Key Discovery From IIS Worker Process
 id: 37da3b4c-413f-43fb-9e99-25aa3d9f58f9
 related:
     - id: 8aec94d0-2ccf-480b-9181-780ffd5521cc
       type: derived
-status: experimental
+status: test
 description: |
     Detects an IIS worker process spawning commands that attempt to discover ASP.NET
     machine keys through configuration-file searches, ASP.NET registry access,
