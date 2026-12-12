@@ -2,6 +2,7 @@
 
 ## Unreleased [xxxx/xx/xx]
 
+- IIS の ASP.NET リモートコード実行の脆弱性 NemesIIS（CVE-2026-142748）の悪用を検知する一時的なルールを `hayabusa/temp` に追加。IIS ワーカーによる VB.NET コンパイラーの起動、公開された悪用ツールのコマンドライン、ASP.NET マシンキーの探索、WinSxS の Web 管理ページと自動生成マシンキーのレジストリキーの読み取り（後の2つはオブジェクトアクセスの監査が必要）を検知する。未マージの SigmaHQ プルリクエスト #6744、#6747、#6748、#6750 のルールのコピーである。上流のルールがマージされても二重に読み込まれないよう、変換後に上流ルールが持つ ID を `config/exclude_rules.txt` に記載した。 (@YamatoSecurity)
 - `pivot-keywords-list` の出力を4ファイルにした: `Users`（`SubjectUserName`、`TargetUserName`、`User` をまとめたもの）、`IP Addresses`（送信元と宛先のIPアドレスのフィールドをまとめたもの）、`Processes`、`Command Lines`。ログオンIDと `Source Computers`（`WorkstationName`）のカテゴリは削除した。ログオンIDはホストとログオン時刻が分からないと意味がなく、ワークステーション名はブルートフォース攻撃によるランダムな名前がほとんどだったため。(@YamatoSecurity)
 - Defender の生フィールド `Old Value` と `Feature Name` に対応する `Old_Value` と `Feature_Name` のエイリアスを追加。Security と SMB のフィールド名は変更しない。(sigma-to-hayabusa-converter #57) (@YamatoSecurity)
 
