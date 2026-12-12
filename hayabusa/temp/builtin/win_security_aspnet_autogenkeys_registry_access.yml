@@ -1,5 +1,5 @@
 # Temporary copy of SigmaHQ pull request #6750, which is not merged yet (2026-12-12).
-# Delete this file and its config/exclude_rules.txt entry after the upstream rule is merged.
+# Before replacing this copy, verify that the synced rule uses registry access codes.
 title: ASP.NET Auto-Generated Machine Key Registry Access
 id: 8a02565f-8de3-49f1-a0cf-9e10a797632e
 related:
@@ -27,8 +27,9 @@ logsource:
     product: windows
     service: security
     definition: |
-        Requires Audit Registry success auditing and a Query Value and Enumerate Subkeys
-        success SACL on the relevant ASP.NET AutoGenKeyV4 and AutoGenKeys registry keys.
+        Enable Audit Registry success auditing and audit successful Query Value and
+        Enumerate Subkeys access on the ASP.NET AutoGenKeys key and its subkeys.
+        Event 4663 identifies the key. It cannot tell which value was read.
 detection:
     security:
         Channel: Security
@@ -36,8 +37,8 @@ detection:
         EventID: 4663
         ObjectType: Key
         AccessList|contains:
-            - '%%4416'
-            - '%%4419'
+            - '%%4432' # Query key value
+            - '%%4435' # Enumerate subkeys
         ProcessName|endswith:
             - \powershell.exe
             - \pwsh.exe

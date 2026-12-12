@@ -35,7 +35,8 @@ ffd622af-d049-449f-af5a-0492fdcc3a58 # PW Spray
 
 # Temporary: hayabusa/temp holds copies of rules from SigmaHQ pull requests that are not merged yet (NemesIIS, CVE-2026-142748).
 # These are the IDs the converter will give the upstream rules once they are merged, so the rules do not load twice.
-# Delete this section together with hayabusa/temp after the upstream rules are merged.
+# Retire each exclusion and temporary rule together after verifying the synced replacement.
+# For the ASP.NET registry rule, check that it uses %%4432 and %%4435 for Key objects.
 c4effbc6-ece7-23a9-03e1-eba04375799e # "VBC.EXE Spawned by IIS Worker Process" (Sec 4688) SigmaHQ #6744, original ID bff2b679-d5ee-47d6-8474-e34852fc70e3
 38040ad2-ef44-0f0b-76ee-9e6b28d4a82f # "VBC.EXE Spawned by IIS Worker Process" (Sysmon 1) SigmaHQ #6744, original ID bff2b679-d5ee-47d6-8474-e34852fc70e3
 c077061b-0071-c4d3-9cc6-8d91bb96b6e0 # "IIS Worker Reading ASP.NET Web Administration Page From WinSxS" (Sec 4663) SigmaHQ #6747, original ID 6249429d-6d10-4a69-b478-6f40c5c215c7
