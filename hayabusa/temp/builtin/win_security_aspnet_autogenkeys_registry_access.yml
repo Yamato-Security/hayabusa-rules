@@ -1,0 +1,53 @@
+# Temporary copy of SigmaHQ pull request #6750, which is not merged yet (2026-12-12).
+# Before replacing this copy, verify that the synced rule uses registry access codes.
+title: ASP.NET Auto-Generated Machine Key Registry Access
+id: 8a02565f-8de3-49f1-a0cf-9e10a797632e
+related:
+    - id: 9471b064-376e-4fcd-8fc1-26b1ee5a50a4
+      type: derived
+status: experimental
+description: |
+    Detects command-line and scripting utilities reading or enumerating ASP.NET registry
+    locations that store auto-generated machine keys. This behavior was observed during
+    NemesIIS (CVE-2026-142748) post-exploitation but may follow other successful IIS
+    code-execution paths.
+references:
+    - https://github.com/SigmaHQ/sigma/pull/6750
+    - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
+    - https://support.microsoft.com/en-us/servicing/dotnetframework/troubleshooting/resolving-view-state-message-authentication-code-mac-errors
+    - https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1552.002
+    - cve.2026-142748
+    - detection.emerging-threats
+logsource:
+    product: windows
+    service: security
+    definition: |
+        Enable Audit Registry success auditing and audit successful Query Value and
+        Enumerate Subkeys access on the ASP.NET AutoGenKeys key and its subkeys.
+        Event 4663 identifies the key. It cannot tell which value was read.
+detection:
+    security:
+        Channel: Security
+    selection:
+        EventID: 4663
+        ObjectType: Key
+        AccessList|contains:
+            - '%%4432' # Query key value
+            - '%%4435' # Enumerate subkeys
+        ProcessName|endswith:
+            - \powershell.exe
+            - \pwsh.exe
+            - \reg.exe
+        ObjectName|contains|all:
+            - \Microsoft\ASP.NET\
+            - AutoGenKey
+    condition: security and selection
+falsepositives:
+    - An administrator or authorized diagnostic tool inspecting ASP.NET machine-key configuration
+level: medium
+ruletype: Sigma

@@ -33,6 +33,19 @@ ab0d6f07-d3a5-dcce-b343-05bfd1a8b000 # "Windows Kernel and 3rd-Party Drivers Exp
 4574194d-e7ca-4356-a95c-21b753a1787e # User Guessing
 ffd622af-d049-449f-af5a-0492fdcc3a58 # PW Spray
 
+# Temporary: hayabusa/temp holds copies of rules from SigmaHQ pull requests that are not merged yet (NemesIIS, CVE-2026-142748).
+# These are the IDs the converter will give the upstream rules once they are merged, so the rules do not load twice.
+# Retire each exclusion and temporary rule together after verifying the synced replacement.
+# For the ASP.NET registry rule, check that it uses %%4432 and %%4435 for Key objects.
+c4effbc6-ece7-23a9-03e1-eba04375799e # "VBC.EXE Spawned by IIS Worker Process" (Sec 4688) SigmaHQ #6744, original ID bff2b679-d5ee-47d6-8474-e34852fc70e3
+38040ad2-ef44-0f0b-76ee-9e6b28d4a82f # "VBC.EXE Spawned by IIS Worker Process" (Sysmon 1) SigmaHQ #6744, original ID bff2b679-d5ee-47d6-8474-e34852fc70e3
+c077061b-0071-c4d3-9cc6-8d91bb96b6e0 # "IIS Worker Reading ASP.NET Web Administration Page From WinSxS" (Sec 4663) SigmaHQ #6747, original ID 6249429d-6d10-4a69-b478-6f40c5c215c7
+db8fe82f-cfee-8454-12a3-327bb7e5cb6c # "Potential NemesIIS CVE-2026-142748 Exploitation Indicators" (Sec 4688) SigmaHQ #6748, original ID 4438cef5-873b-44fc-8e47-59ec52fc32cf
+183bb151-fe67-1803-c0b7-3aad2644f8da # "Potential NemesIIS CVE-2026-142748 Exploitation Indicators" (Sysmon 1) SigmaHQ #6748, original ID 4438cef5-873b-44fc-8e47-59ec52fc32cf
+f94147ef-bc79-c80f-ce71-4362c0a2d7a2 # "ASP.NET Auto-Generated Machine Key Registry Access" (Sec 4663) SigmaHQ #6750, original ID 9471b064-376e-4fcd-8fc1-26b1ee5a50a4
+303a1c3c-bcc3-38f9-1618-d1c8ace578a1 # "ASP.NET Machine Key Discovery From IIS Worker Process" (Sec 4688) SigmaHQ #6750, original ID 8aec94d0-2ccf-480b-9181-780ffd5521cc
+276b4b05-fb1a-b325-c56e-7e38d09b3e07 # "ASP.NET Machine Key Discovery From IIS Worker Process" (Sysmon 1) SigmaHQ #6750, original ID 8aec94d0-2ccf-480b-9181-780ffd5521cc
+
 # FPs
 a4504cb2-23f6-6d94-5ae6-d6013cf1d995 # Suspicious Multiple File Rename Or Delete Occurred
 9f8b3bda-88a1-a216-2897-950cc5ca4aa4 # Quick Execution of a Series of Suspicious Commands (Sysmon 1)
