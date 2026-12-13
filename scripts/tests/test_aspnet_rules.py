@@ -22,7 +22,6 @@ RULES = {
 @unittest.skipUnless(os.environ.get("HAYABUSA_BIN"), "set HAYABUSA_BIN to a Hayabusa release")
 class TestAspnetRules(unittest.TestCase):
     def test_application_log(self):
-        binary = Path(os.environ["HAYABUSA_BIN"]).resolve(strict=True)
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             rules = work / "rules"
@@ -70,6 +69,60 @@ class TestAspnetRules(unittest.TestCase):
             add("vb", None, {19: "Unrelated error", 23: "BC30451"})
             add("compile", None, {1: "3005"})
 
+            self.assert_hits(rules, rows, expected)
+
+    def test_machine_key_registry_access(self):
+        rule = ROOT / "hayabusa" / "temp" / "builtin" / "win_security_aspnet_autogenkeys_registry_access.yml"
+        rule_id = "8a02565f-8de3-49f1-a0cf-9e10a797632e"
+        rows, expected = [], Counter()
+
+        def add(path, match, **overrides):
+            record = len(rows) + 1
+            rows.append({
+                "SourceName": "Microsoft-Windows-Security-Auditing", "Channel": "Security",
+                "Hostname": "web.example.test", "EventID": 4663, "RecordNumber": record,
+                "@timestamp": f"2026-12-13T01:00:{record:02d}.000Z",
+                "ObjectName": path, "ObjectType": "Key", "AccessList": "%%4432\r\n\t",
+                "ProcessName": r"C:\Windows\System32\reg.exe", **overrides,
+            })
+            if match:
+                expected[(record, rule_id)] += 1
+
+        sid = "S-1-5-82-100-200-300-400-500"
+        machine = r"\REGISTRY\MACHINE\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys"
+        root = rf"\REGISTRY\USER\{sid}\Software\Microsoft\ASP.NET"
+        profile = root + r"\4.0.30319.0"
+        add(machine, True, AccessList="%%4435")
+        add(machine + "\\" + sid, True)
+        add(machine.replace("SOFTWARE", r"SOFTWARE\WOW6432Node"), True)
+        for hive in ("HKLM", "HKEY_LOCAL_MACHINE"):
+            add(machine.replace(r"\REGISTRY\MACHINE", hive), True)
+        add(profile, True)
+        add(profile.upper(), True, ProcessName=r"C:\Tools\PowerShell.EXE", AccessList="%%4435")
+        # Pools can run as service or custom accounts, not just application pool identities.
+        add(root.replace(sid, "S-1-5-20") + r"\v2.0.50727", True, ProcessName=r"C:\Tools\pwsh.exe")
+        add(profile.replace(sid, "S-1-5-21-100-200-300-1001"), True)
+        add(profile.replace(sid, "S-1-12-1-100-200-300-400"), True)
+
+        add(root, False)
+        add(root + r"\Settings", False)
+        add(profile.replace(sid, sid + r"\temp"), False)
+        add(profile + r"\Diagnostics", False)
+        add(profile + r"\AutoGenKeys", False)
+        add(profile.replace(sid, sid + "_Classes"), False)
+        add(profile.replace("4.0.30319.0", "4x0x30319x0"), False)
+        add(profile, False, AccessList="%%4416")
+        add(profile, False, AccessList="%%4433")
+        add(profile, False, ProcessName=r"C:\Windows\System32\inetsrv\w3wp.exe")
+        add(profile, False, ObjectType="File")
+        add(profile, False, EventID=4656)
+        add(profile, False, Channel="Application")
+        self.assert_hits(rule, rows, expected)
+
+    def assert_hits(self, rules, rows, expected):
+        binary = Path(os.environ["HAYABUSA_BIN"]).resolve(strict=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
             source, output = work / "input.jsonl", work / "detections.jsonl"
             source.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
             result = subprocess.run(
@@ -80,7 +133,7 @@ class TestAspnetRules(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             hits = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines() if line.strip()]
-            self.assertEqual(Counter((int(h["RecordID"]), h["RuleID"]) for h in hits), expected)
+            self.assertCountEqual(((int(h["RecordID"]), h["RuleID"]) for h in hits), expected.elements())
 
 
 if __name__ == "__main__":

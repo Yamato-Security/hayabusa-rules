@@ -4,6 +4,7 @@
 
 - NemesIIS（CVE-2026-142748）の悪用や偽造された ViewState が残す ASP.NET の Web イベントを検知する Application ログのルールを追加。NemesIIS の悪用文字列を含む、または WinSxS の `aspnet_webadmin` ページを狙うリクエストでのコンパイルエラー（1310）と未処理の例外（1309）、VB のコンパイルエラー（1310）、ViewState の検証失敗（1316）を検知する。ASP.NET のイベントコードの数値で照合するため、メッセージがローカライズされていても動作する。 (#1139) (@YamatoSecurity)
 - IIS の ASP.NET リモートコード実行の脆弱性 NemesIIS（CVE-2026-142748）の悪用を検知する一時的なルールを `hayabusa/temp` に追加。IIS ワーカーによる VB.NET コンパイラーの起動、公開された悪用ツールのコマンドライン、ASP.NET マシンキーの探索、WinSxS の Web 管理ページと自動生成マシンキーのレジストリキーの読み取り（後の2つはオブジェクトアクセスの監査が必要）を検知する。未マージの SigmaHQ プルリクエスト #6744、#6747、#6748、#6750 のルールのコピーである。上流のルールがマージされても二重に読み込まれないよう、変換後に上流ルールが持つ ID を `config/exclude_rules.txt` に記載した。 (@YamatoSecurity)
+- 一時ルール *ASP.NET Auto-Generated Machine Key Registry Access* で、アプリケーションプール自身のプロファイル（`HKU\<SID>\Software\Microsoft\ASP.NET\<version>`）にあるマシンキーの読み取りも検知するようにした。プールがユーザープロファイルを読み込む場合（`loadUserProfile=true`）、ASP.NET はキーをここに保存する。 (#1140) (@YamatoSecurity)
 - `pivot-keywords-list` の出力を4ファイルにした: `Users`（`SubjectUserName`、`TargetUserName`、`User` をまとめたもの）、`IP Addresses`（送信元と宛先のIPアドレスのフィールドをまとめたもの）、`Processes`、`Command Lines`。ログオンIDと `Source Computers`（`WorkstationName`）のカテゴリは削除した。ログオンIDはホストとログオン時刻が分からないと意味がなく、ワークステーション名はブルートフォース攻撃によるランダムな名前がほとんどだったため。(@YamatoSecurity)
 - Defender の生フィールド `Old Value` と `Feature Name` に対応する `Old_Value` と `Feature_Name` のエイリアスを追加。Security と SMB のフィールド名は変更しない。(sigma-to-hayabusa-converter #57) (@YamatoSecurity)
 
