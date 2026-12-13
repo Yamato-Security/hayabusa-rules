@@ -1,5 +1,7 @@
 # Temporary copy of SigmaHQ pull request #6750, which is not merged yet (2026-12-12).
-# Before replacing this copy, verify that the synced rule uses registry access codes.
+# Local changes: registry access codes (2026-12-12) and keys in application pool profiles (2026-12-13).
+# Before replacing this copy, verify that the synced rule uses registry access codes and covers
+# the profile keys.
 title: ASP.NET Auto-Generated Machine Key Registry Access
 id: 8a02565f-8de3-49f1-a0cf-9e10a797632e
 related:
@@ -10,7 +12,10 @@ description: |
     Detects command-line and scripting utilities reading or enumerating ASP.NET registry
     locations that store auto-generated machine keys. This behavior was observed during
     NemesIIS (CVE-2026-142748) post-exploitation but may follow other successful IIS
-    code-execution paths.
+    code-execution paths. ASP.NET keeps the keys of an application pool under
+    HKLM\SOFTWARE\Microsoft\ASP.NET\<version>\AutoGenKeys\<pool SID>, or in the pool
+    account's own profile (HKU\<SID>\Software\Microsoft\ASP.NET\<version>) when the pool
+    loads its user profile (loadUserProfile=true).
 references:
     - https://github.com/SigmaHQ/sigma/pull/6750
     - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
@@ -18,6 +23,7 @@ references:
     - https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
 author: Andrew Schwartz (@4ndr3w6), Huntress Labs
 date: 2026-12-10
+modified: 2026-12-13
 tags:
     - attack.credential-access
     - attack.t1552.002
@@ -28,7 +34,9 @@ logsource:
     service: security
     definition: |
         Enable Audit Registry success auditing and audit successful Query Value and
-        Enumerate Subkeys access on the ASP.NET AutoGenKeys key and its subkeys.
+        Enumerate Subkeys access on the ASP.NET AutoGenKeys key and its subkeys, and on
+        Software\Microsoft\ASP.NET in the profile of each application pool that loads its
+        user profile. WELA iis-auditing sets both.
         Event 4663 identifies the key. It cannot tell which value was read.
 detection:
     security:
@@ -43,11 +51,17 @@ detection:
             - \powershell.exe
             - \pwsh.exe
             - \reg.exe
+    selection_machine_keys:
         ObjectName|contains|all:
             - \Microsoft\ASP.NET\
             - AutoGenKey
-    condition: security and selection
+    selection_profile_keys:
+        # e.g. \REGISTRY\USER\S-1-5-82-...\Software\Microsoft\ASP.NET\4.0.30319.0
+        ObjectName|startswith: \REGISTRY\USER\
+        ObjectName|contains: \Software\Microsoft\ASP.NET\
+    condition: security and selection and (selection_machine_keys or selection_profile_keys)
 falsepositives:
     - An administrator or authorized diagnostic tool inspecting ASP.NET machine-key configuration
+    - WELA iis-auditing checking an application pool profile for machine keys (one PowerShell read per run, by an administrator)
 level: medium
 ruletype: Sigma
