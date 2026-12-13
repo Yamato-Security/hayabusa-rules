@@ -1,0 +1,133 @@
+author: Zach Mathis, Axon Consulting Services (IIS2heal)
+date: 2026-12-13
+modified: 2026-12-13
+
+title: 'ASP.NET Compilation Error From NemesIIS Exploit Request'
+details: 'Code: %Data[1]% ¦ Exception: %Data[18]% ¦ Msg: %Data[19]% ¦ URL: %Data[20]% ¦ SrcIP: %Data[22]% ¦ User: %Data[23]% ¦ AppPool: %Data[17]%'
+description: |
+    ASP.NET logged a compilation error (event code 3007) while compiling the legacy ASP.NET Web
+    Administration page (aspnet_webadmin) or for a request carrying NemesIIS (CVE-2026-142748) exploit
+    strings. NemesIIS smuggles VB code into a page that ASP.NET compiles, and public exploits use the
+    WinSxS aspnet_webadmin default.aspx as the carrier, so this error means the request reached the
+    compiler. A payload that compiled cleanly leaves no event, so also check the IIS logs, process
+    creation and the other NemesIIS rules. Compilation errors are event 1310; unhandled exceptions are 1309.
+    %Data[1]%: Web event code (3005 = unhandled exception, 3007 = compilation error)
+    %Data[17]%: Application pool account
+    %Data[18]%: Exception type
+    %Data[19]%: Exception message (a compilation error names the file and the BCxxxxx error)
+    %Data[20]%: Request URL (decoded)
+    %Data[22]%: Client IP address
+    %Data[23]%: Signed-in user, if any
+
+id: 8b45a14b-50ad-4697-89de-e996b9b4eeb7
+level: high
+status: test
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Channel: Application
+        Provider_Name|startswith: 'ASP.NET'
+        EventID: 1310
+        Data: '3007'
+    # Each pattern must match a single Data value. Keep the indicators in a
+    # request URL or a compiler path, away from pool identities and user names.
+    selection_exploit:
+        Data|re:
+            - '(?i)^https?://[^/?#\s]+/[^?#\r\n]*aspnet_webadmin'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:winsxs[^\r\n]*aspnet_webadmin|aspnet_webadmin[^\r\n]*winsxs)'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:shared[+\s]+sub[+\s]+new\b|\(x\(a\)\)|#const[+\s]+p=1\b|#if[+\s]+p=0\b)'
+            - '(?i)^[a-z]:[\\/]windows[\\/]winsxs[\\/][^\\/\r\n]*aspnet_webadmin[^\\/\r\n]*[\\/]default\.aspx\b'
+    condition: selection and selection_exploit
+falsepositives:
+    - A vulnerability scanner testing for NemesIIS. The error still shows that its request reached the compiler, so confirm that the server is patched.
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+    - https://github.com/axoncs/IIS2heal
+    - https://learn.microsoft.com/en-us/previous-versions/aspnet/bb398933(v=vs.100)
+ruletype: Hayabusa
+
+hayabusa-sample-message: 'Event code: 3007 Event message: A compilation error has occurred.'
+hayabusa-sample-evtx: |
+    <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+        <System>
+            <Provider Name='ASP.NET 4.0.30319.0'/>
+            <EventID Qualifiers='32768'>1310</EventID>
+            <Version>0</Version>
+            <Level>3</Level>
+            <Task>3</Task>
+            <Opcode>0</Opcode>
+            <Keywords>0x80000000000000</Keywords>
+            <TimeCreated SystemTime='2026-12-13T01:03:52.3024412Z'/>
+            <EventRecordID>5897</EventRecordID>
+            <Correlation/>
+            <Execution ProcessID='0' ThreadID='0'/>
+            <Channel>Application</Channel>
+            <Computer>WEB01</Computer>
+            <Security/>
+        </System>
+        <EventData>
+            <Data>3007</Data>
+            <Data>A compilation error has occurred.</Data>
+            <Data>12/13/2026 1:03:52 AM</Data>
+            <Data>12/13/2026 1:03:52 AM</Data>
+            <Data>623b1d11901c49868f3c3815bc5273b2</Data>
+            <Data>10</Data>
+            <Data>1</Data>
+            <Data>0</Data>
+            <Data>/LM/W3SVC/1/ROOT-1-134415974273813270</Data>
+            <Data>Full</Data>
+            <Data>/</Data>
+            <Data>C:\inetpub\wwwroot\</Data>
+            <Data>WEB01</Data>
+            <Data>
+            </Data>
+            <Data>6440</Data>
+            <Data>w3wp.exe</Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>HttpCompileException</Data>
+            <Data>C:\inetpub\wwwroot\vbbad.aspx(1): error BC30451: 'UndefinedThing' is not declared. It may be inaccessible due to its protection level.
+               at System.Web.Compilation.BuildManager.PostProcessFoundBuildResult(BuildResult result, Boolean keyFromVPP, VirtualPath virtualPath)
+               at System.Web.Compilation.BuildManager.GetBuildResultFromCacheInternal(String cacheKey, Boolean keyFromVPP, VirtualPath virtualPath, Int64 hashCode, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVPathBuildResultFromCacheInternal(VirtualPath virtualPath, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVPathBuildResultInternal(VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVPathBuildResultWithNoAssert(HttpContext context, VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVirtualPathObjectFactory(VirtualPath virtualPath, HttpContext context, Boolean allowCrossApp, Boolean throwIfNotFound)
+               at System.Web.Compilation.BuildManager.CreateInstanceFromVirtualPath(VirtualPath virtualPath, Type requiredBaseType, HttpContext context, Boolean allowCrossApp)
+               at System.Web.UI.PageHandlerFactory.GetHandlerHelper(HttpContext context, String requestType, VirtualPath virtualPath, String physicalPath)
+               at System.Web.HttpApplication.MaterializeHandlerExecutionStep.System.Web.HttpApplication.IExecutionStep.Execute()
+               at System.Web.HttpApplication.ExecuteStepImpl(IExecutionStep step)
+               at System.Web.HttpApplication.ExecuteStep(IExecutionStep step, Boolean&amp; completedSynchronously)
+        
+        </Data>
+        <Data>http://localhost/vbbad.aspx?p=NEMESIIS Shared Sub New</Data>
+        <Data>/vbbad.aspx</Data>
+        <Data>::1</Data>
+        <Data>
+        </Data>
+        <Data>False</Data>
+        <Data>
+        </Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>6</Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>False</Data>
+        <Data>   at System.Web.Compilation.BuildManager.PostProcessFoundBuildResult(BuildResult result, Boolean keyFromVPP, VirtualPath virtualPath)
+           at System.Web.Compilation.BuildManager.GetBuildResultFromCacheInternal(String cacheKey, Boolean keyFromVPP, VirtualPath virtualPath, Int64 hashCode, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVPathBuildResultFromCacheInternal(VirtualPath virtualPath, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVPathBuildResultInternal(VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVPathBuildResultWithNoAssert(HttpContext context, VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVirtualPathObjectFactory(VirtualPath virtualPath, HttpContext context, Boolean allowCrossApp, Boolean throwIfNotFound)
+           at System.Web.Compilation.BuildManager.CreateInstanceFromVirtualPath(VirtualPath virtualPath, Type requiredBaseType, HttpContext context, Boolean allowCrossApp)
+           at System.Web.UI.PageHandlerFactory.GetHandlerHelper(HttpContext context, String requestType, VirtualPath virtualPath, String physicalPath)
+           at System.Web.HttpApplication.MaterializeHandlerExecutionStep.System.Web.HttpApplication.IExecutionStep.Execute()
+           at System.Web.HttpApplication.ExecuteStepImpl(IExecutionStep step)
+           at System.Web.HttpApplication.ExecuteStep(IExecutionStep step, Boolean&amp; completedSynchronously)
+    </Data>
+    </EventData>
+    </Event>
