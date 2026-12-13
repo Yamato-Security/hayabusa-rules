@@ -30,17 +30,15 @@ detection:
         Channel: Application
         Provider_Name|startswith: 'ASP.NET'
         EventID: 1310
+        Data: '3007'
+    # Each pattern must match a single Data value. Keep the indicators in a
+    # request URL or a compiler path, away from pool identities and user names.
     selection_exploit:
-        Data|contains:
-            - 'aspnet_webadmin'
-            - 'NEMESIIS'
-            - 'Shared Sub New'
-            - 'Shared+Sub+New'
-            - '(X(A))'
-            - '#Const P=1'
-            - '#Const+P=1'
-            - '#If P=0'
-            - '#If+P=0'
+        Data|re:
+            - '(?i)^https?://[^/?#\s]+/[^?#\r\n]*aspnet_webadmin'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:winsxs[^\r\n]*aspnet_webadmin|aspnet_webadmin[^\r\n]*winsxs)'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:shared[+\s]+sub[+\s]+new\b|\(x\(a\)\)|#const[+\s]+p=1\b|#if[+\s]+p=0\b)'
+            - '(?i)^[a-z]:[\\/]windows[\\/]winsxs[\\/][^\\/\r\n]*aspnet_webadmin[^\\/\r\n]*[\\/]default\.aspx\b'
     condition: selection and selection_exploit
 falsepositives:
     - A vulnerability scanner testing for NemesIIS. The error still shows that its request reached the compiler, so confirm that the server is patched.

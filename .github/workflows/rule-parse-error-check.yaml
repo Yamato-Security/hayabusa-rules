@@ -60,6 +60,12 @@ jobs:
           fi
           exit 0
 
+      - name: Check ASP.NET rule samples and negative controls
+        run: |
+          LATEST_VER=$(git -C hayabusa describe --tags --abbrev=0)
+          HAYABUSA_BIN="$PWD/hayabusa/tmp/hayabusa-${LATEST_VER#v}-lin-x64-gnu" \
+            python3 hayabusa-rules/scripts/tests/test_aspnet_rules.py -v
+
       - name: Notify Slack
         if: env.RULE_PARSE_ERROR == '1'
         uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
