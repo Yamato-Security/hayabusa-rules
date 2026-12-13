@@ -1,0 +1,102 @@
+author: Zach Mathis, Axon Consulting Services (IIS2heal)
+date: 2026-12-13
+modified: 2026-12-13
+
+title: 'ASP.NET ViewState Verification Failed'
+details: 'Msg: %Data[2]% ¦ URL: %Data[18]% ¦ SrcIP: %Data[26]% ¦ UA: %Data[28]% ¦ Referer: %Data[30]% ¦ AppPool: %Data[17]%'
+description: |
+    ASP.NET rejected a posted ViewState whose signature didn't match the machine keys (event code 4009).
+    After a NemesIIS (CVE-2026-142748) or IIS2Bleed (CVE-2026-145705) compromise, attackers send ViewState
+    forged with stolen machine keys, and ViewState deserialization exploits show up the same way when the
+    keys are wrong or have been rotated. With the default health monitoring settings ASP.NET logs at most
+    one of these events a minute, so a run of them over several minutes means sustained attempts.
+    %Data[2]%: Reason
+    %Data[18]%: Request URL
+    %Data[26]%: Client IP address
+    %Data[28]%: User agent
+    %Data[29]%: The posted ViewState (base64)
+    %Data[30]%: Referer
+
+id: 269993da-cc32-4536-b0e0-8a10bdb92c7c
+level: low
+status: test
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Channel: Application
+        Provider_Name|startswith: 'ASP.NET'
+        EventID: 1316
+        Data|contains: 'Viewstate verification failed'
+    condition: selection
+falsepositives:
+    - Pages posted back after the application pool's auto-generated keys changed, for example right after a machine key rotation
+    - Web farms whose servers don't share the same machine key
+    - Bots or clients replaying old forms
+tags:
+    - attack.initial-access
+    - attack.t1190
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+    - https://github.com/axoncs/IIS2heal
+    - https://learn.microsoft.com/en-us/previous-versions/aspnet/bb398933(v=vs.100)
+ruletype: Hayabusa
+
+hayabusa-sample-message: 'Event code: 4009 Event message: Viewstate verification failed. Reason: The viewstate supplied failed integrity check.'
+hayabusa-sample-evtx: |
+    <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+        <System>
+            <Provider Name='ASP.NET 4.0.30319.0'/>
+            <EventID Qualifiers='16384'>1316</EventID>
+            <Version>0</Version>
+            <Level>4</Level>
+            <Task>3</Task>
+            <Opcode>0</Opcode>
+            <Keywords>0x80000000000000</Keywords>
+            <TimeCreated SystemTime='2026-12-13T01:08:47.6276777Z'/>
+            <EventRecordID>5903</EventRecordID>
+            <Correlation/>
+            <Execution ProcessID='0' ThreadID='0'/>
+            <Channel>Application</Channel>
+            <Computer>WEB01</Computer>
+            <Security/>
+        </System>
+        <EventData>
+            <Data>4009</Data>
+            <Data>Viewstate verification failed. Reason: The viewstate supplied failed integrity check.</Data>
+            <Data>12/13/2026 1:08:47 AM</Data>
+            <Data>12/13/2026 1:08:47 AM</Data>
+            <Data>6cd96c20de67482196c416acc9b1d807</Data>
+            <Data>32</Data>
+            <Data>4</Data>
+            <Data>50203</Data>
+            <Data>/LM/W3SVC/1/ROOT-1-134415974273813270</Data>
+            <Data>Full</Data>
+            <Data>/</Data>
+            <Data>C:\inetpub\wwwroot\</Data>
+            <Data>WEB01</Data>
+            <Data>
+            </Data>
+            <Data>6440</Data>
+            <Data>w3wp.exe</Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>http://localhost/vs.aspx</Data>
+            <Data>/vs.aspx</Data>
+            <Data>::1</Data>
+            <Data>
+            </Data>
+            <Data>False</Data>
+            <Data>
+            </Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>Invalid viewstate.</Data>
+            <Data>::1</Data>
+            <Data>57085</Data>
+            <Data>Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.20348; en-US) PowerShell/7.6.10</Data>
+            <Data>9hEsu2nwCRG1vtLb5NysRIp5D7yxkpvuggMzGyIF7kmXHnQXslBGduf1l8eke/PQ/e3Nv1cVsuUBchaQqIT0AEtbhvuXiBgGWACQecFBV5AQSVwKo3skeXCiqR3CI250B8sJJxdc2gJ9eB5bS4u1I5/huwP9tmSJ</Data>
+            <Data>
+            </Data>
+            <Data>/vs.aspx</Data>
+        </EventData>
+    </Event>

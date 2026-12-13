@@ -1,0 +1,131 @@
+author: Zach Mathis, Axon Consulting Services (IIS2heal)
+date: 2026-12-13
+modified: 2026-12-13
+
+title: 'ASP.NET VB Compilation Error'
+details: 'Code: %Data[1]% ¦ Exception: %Data[18]% ¦ Msg: %Data[19]% ¦ URL: %Data[20]% ¦ SrcIP: %Data[22]% ¦ User: %Data[23]% ¦ AppPool: %Data[17]%'
+description: |
+    ASP.NET failed to compile a VB page (Visual Basic compiler error BC3xxxx or BC4xxxx). NemesIIS
+    (CVE-2026-142748) payloads are VB code that ASP.NET compiles, and a malformed payload ends in a VB
+    compilation error. On a server that runs no VB pages, any VB compilation error is worth a look:
+    compare its time with the IIS logs. Errors that carry known NemesIIS strings are covered by the
+    high-level rule instead. The error codes are matched case-sensitively, so hexadecimal values in
+    other fields don't match.
+    %Data[1]%: Web event code (3005 = unhandled exception, 3007 = compilation error)
+    %Data[17]%: Application pool account
+    %Data[18]%: Exception type
+    %Data[19]%: Exception message (a compilation error names the file and the BCxxxxx error)
+    %Data[20]%: Request URL (decoded)
+    %Data[22]%: Client IP address
+    %Data[23]%: Signed-in user, if any
+
+id: 7fe6fb6e-3d0e-44e3-aa61-8ae53efa9463
+level: low
+status: test
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Channel: Application
+        Provider_Name|startswith: 'ASP.NET'
+        EventID: 1310
+        Data|re: '\bBC[34][0-9]{4}\b'
+    selection_exploit:
+        Data|contains:
+            - 'aspnet_webadmin'
+            - 'NEMESIIS'
+            - 'Shared Sub New'
+            - 'Shared+Sub+New'
+            - '(X(A))'
+            - '#Const P=1'
+            - '#Const+P=1'
+            - '#If P=0'
+            - '#If+P=0'
+    condition: selection and not selection_exploit
+falsepositives:
+    - Deploying or developing VB pages
+tags:
+    - attack.initial-access
+    - attack.t1190
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+    - https://github.com/axoncs/IIS2heal
+    - https://learn.microsoft.com/en-us/previous-versions/aspnet/bb398933(v=vs.100)
+ruletype: Hayabusa
+
+hayabusa-sample-message: 'Event code: 3007 Event message: A compilation error has occurred.'
+hayabusa-sample-evtx: |
+    <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+        <System>
+            <Provider Name='ASP.NET 4.0.30319.0'/>
+            <EventID Qualifiers='32768'>1310</EventID>
+            <Version>0</Version>
+            <Level>3</Level>
+            <Task>3</Task>
+            <Opcode>0</Opcode>
+            <Keywords>0x80000000000000</Keywords>
+            <TimeCreated SystemTime='2026-12-13T01:06:12.5328215Z'/>
+            <EventRecordID>5899</EventRecordID>
+            <Correlation/>
+            <Execution ProcessID='0' ThreadID='0'/>
+            <Channel>Application</Channel>
+            <Computer>WEB01</Computer>
+            <Security/>
+        </System>
+        <EventData>
+            <Data>3007</Data>
+            <Data>A compilation error has occurred.</Data>
+            <Data>12/13/2026 1:06:12 AM</Data>
+            <Data>12/13/2026 1:06:12 AM</Data>
+            <Data>5ce55e50988b470cbd892b5d388fe142</Data>
+            <Data>18</Data>
+            <Data>2</Data>
+            <Data>0</Data>
+            <Data>/LM/W3SVC/1/ROOT-1-134415974273813270</Data>
+            <Data>Full</Data>
+            <Data>/</Data>
+            <Data>C:\inetpub\wwwroot\</Data>
+            <Data>WEB01</Data>
+            <Data>
+            </Data>
+            <Data>6440</Data>
+            <Data>w3wp.exe</Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>HttpCompileException</Data>
+            <Data>C:\inetpub\wwwroot\vbbad2.aspx(1): error BC30451: 'AnotherMissingName' is not declared. It may be inaccessible due to its protection level.
+               at System.Web.Compilation.BuildManager.CompileWebFile(VirtualPath virtualPath)
+               at System.Web.Compilation.BuildManager.GetVPathBuildResultInternal(VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVPathBuildResultWithNoAssert(HttpContext context, VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+               at System.Web.Compilation.BuildManager.GetVirtualPathObjectFactory(VirtualPath virtualPath, HttpContext context, Boolean allowCrossApp, Boolean throwIfNotFound)
+               at System.Web.Compilation.BuildManager.CreateInstanceFromVirtualPath(VirtualPath virtualPath, Type requiredBaseType, HttpContext context, Boolean allowCrossApp)
+               at System.Web.UI.PageHandlerFactory.GetHandlerHelper(HttpContext context, String requestType, VirtualPath virtualPath, String physicalPath)
+               at System.Web.HttpApplication.MaterializeHandlerExecutionStep.System.Web.HttpApplication.IExecutionStep.Execute()
+               at System.Web.HttpApplication.ExecuteStepImpl(IExecutionStep step)
+               at System.Web.HttpApplication.ExecuteStep(IExecutionStep step, Boolean&amp; completedSynchronously)
+        
+        </Data>
+        <Data>http://localhost/vbbad2.aspx</Data>
+        <Data>/vbbad2.aspx</Data>
+        <Data>::1</Data>
+        <Data>
+        </Data>
+        <Data>False</Data>
+        <Data>
+        </Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>8</Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>False</Data>
+        <Data>   at System.Web.Compilation.BuildManager.CompileWebFile(VirtualPath virtualPath)
+           at System.Web.Compilation.BuildManager.GetVPathBuildResultInternal(VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVPathBuildResultWithNoAssert(HttpContext context, VirtualPath virtualPath, Boolean noBuild, Boolean allowCrossApp, Boolean allowBuildInPrecompile, Boolean throwIfNotFound, Boolean ensureIsUpToDate)
+           at System.Web.Compilation.BuildManager.GetVirtualPathObjectFactory(VirtualPath virtualPath, HttpContext context, Boolean allowCrossApp, Boolean throwIfNotFound)
+           at System.Web.Compilation.BuildManager.CreateInstanceFromVirtualPath(VirtualPath virtualPath, Type requiredBaseType, HttpContext context, Boolean allowCrossApp)
+           at System.Web.UI.PageHandlerFactory.GetHandlerHelper(HttpContext context, String requestType, VirtualPath virtualPath, String physicalPath)
+           at System.Web.HttpApplication.MaterializeHandlerExecutionStep.System.Web.HttpApplication.IExecutionStep.Execute()
+           at System.Web.HttpApplication.ExecuteStepImpl(IExecutionStep step)
+           at System.Web.HttpApplication.ExecuteStep(IExecutionStep step, Boolean&amp; completedSynchronously)
+    </Data>
+    </EventData>
+    </Event>
