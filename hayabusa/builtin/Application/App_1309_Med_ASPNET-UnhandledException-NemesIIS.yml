@@ -1,0 +1,120 @@
+author: Zach Mathis, Axon Consulting Services (IIS2heal)
+date: 2026-12-13
+modified: 2026-12-13
+
+title: 'ASP.NET Unhandled Exception From NemesIIS Exploit Request'
+details: 'Code: %Data[1]% ¦ Exception: %Data[18]% ¦ Msg: %Data[19]% ¦ URL: %Data[20]% ¦ SrcIP: %Data[22]% ¦ User: %Data[23]% ¦ AppPool: %Data[17]%'
+description: |
+    ASP.NET logged an unhandled exception (event code 3005) for a request carrying NemesIIS
+    (CVE-2026-142748) exploit strings, for example the aspnet_webadmin carrier page, the (X(A))
+    cookieless token or the VB code the exploit smuggles in. The request reached ASP.NET but failed,
+    for instance on request validation. Check what else the client sent and whether the server is
+    patched. A compilation error for such a request is logged as event 1310 and has its own rule.
+    %Data[1]%: Web event code (3005 = unhandled exception, 3007 = compilation error)
+    %Data[17]%: Application pool account
+    %Data[18]%: Exception type
+    %Data[19]%: Exception message (a compilation error names the file and the BCxxxxx error)
+    %Data[20]%: Request URL (decoded)
+    %Data[22]%: Client IP address
+    %Data[23]%: Signed-in user, if any
+
+id: 17f497d9-0d3f-4197-8346-17dde511ab8c
+level: medium
+status: test
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Channel: Application
+        Provider_Name|startswith: 'ASP.NET'
+        EventID: 1309
+        Data: '3005'
+    # Each pattern must match a single Data value. Keep the indicators in a
+    # request URL or a compiler path, away from pool identities and user names.
+    selection_exploit:
+        Data|re:
+            - '(?i)^https?://[^/?#\s]+/[^?#\r\n]*aspnet_webadmin'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:winsxs[^\r\n]*aspnet_webadmin|aspnet_webadmin[^\r\n]*winsxs)'
+            - '(?i)^https?://[^/?#\s]+/[^\r\n]*(?:shared[+\s]+sub[+\s]+new\b|\(x\(a\)\)|#const[+\s]+p=1\b|#if[+\s]+p=0\b)'
+            - '(?i)^[a-z]:[\\/]windows[\\/]winsxs[\\/][^\\/\r\n]*aspnet_webadmin[^\\/\r\n]*[\\/]default\.aspx\b'
+    condition: selection and selection_exploit
+falsepositives:
+    - Vulnerability scanners testing for NemesIIS
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+    - https://github.com/axoncs/IIS2heal
+    - https://learn.microsoft.com/en-us/previous-versions/aspnet/bb398933(v=vs.100)
+ruletype: Hayabusa
+
+hayabusa-sample-message: 'Event code: 3005 Event message: An unhandled exception has occurred.'
+hayabusa-sample-evtx: |
+    <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+        <System>
+            <Provider Name='ASP.NET 4.0.30319.0'/>
+            <EventID Qualifiers='32768'>1309</EventID>
+            <Version>0</Version>
+            <Level>3</Level>
+            <Task>3</Task>
+            <Opcode>0</Opcode>
+            <Keywords>0x80000000000000</Keywords>
+            <TimeCreated SystemTime='2026-12-13T01:05:02.3795716Z'/>
+            <EventRecordID>5898</EventRecordID>
+            <Correlation/>
+            <Execution ProcessID='0' ThreadID='0'/>
+            <Channel>Application</Channel>
+            <Computer>WEB01</Computer>
+            <Security/>
+        </System>
+        <EventData>
+            <Data>3005</Data>
+            <Data>An unhandled exception has occurred.</Data>
+            <Data>12/13/2026 1:05:02 AM</Data>
+            <Data>12/13/2026 1:05:02 AM</Data>
+            <Data>d6439b4bd088408f84d6020616b3943d</Data>
+            <Data>13</Data>
+            <Data>1</Data>
+            <Data>0</Data>
+            <Data>/LM/W3SVC/1/ROOT-1-134415974273813270</Data>
+            <Data>Full</Data>
+            <Data>/</Data>
+            <Data>C:\inetpub\wwwroot\</Data>
+            <Data>WEB01</Data>
+            <Data>
+            </Data>
+            <Data>6440</Data>
+            <Data>w3wp.exe</Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>InvalidOperationException</Data>
+            <Data>boom
+               at ASP.err_aspx.__Render__control1(HtmlTextWriter __w, Control parameterContainer)
+               at System.Web.UI.Control.RenderChildrenInternal(HtmlTextWriter writer, ICollection children)
+               at System.Web.UI.Page.Render(HtmlTextWriter writer)
+               at System.Web.UI.Control.RenderControlInternal(HtmlTextWriter writer, ControlAdapter adapter)
+               at System.Web.UI.Page.ProcessRequestMain(Boolean includeStagesBeforeAsyncPoint, Boolean includeStagesAfterAsyncPoint)
+        
+        </Data>
+        <Data>http://localhost/err.aspx?q=aspnet_webadmin WinSxS</Data>
+        <Data>/err.aspx</Data>
+        <Data>::1</Data>
+        <Data>
+        </Data>
+        <Data>False</Data>
+        <Data>
+        </Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>6</Data>
+        <Data>IIS APPPOOL\DefaultAppPool</Data>
+        <Data>False</Data>
+        <Data>   at ASP.err_aspx.__Render__control1(HtmlTextWriter __w, Control parameterContainer)
+           at System.Web.UI.Control.RenderChildrenInternal(HtmlTextWriter writer, ICollection children)
+           at System.Web.UI.Page.Render(HtmlTextWriter writer)
+           at System.Web.UI.Control.RenderControlInternal(HtmlTextWriter writer, ControlAdapter adapter)
+           at System.Web.UI.Page.ProcessRequestMain(Boolean includeStagesBeforeAsyncPoint, Boolean includeStagesAfterAsyncPoint)
+    </Data>
+    </EventData>
+    </Event>
