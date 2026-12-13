@@ -1,0 +1,82 @@
+author: Zach Mathis (@yamatosecurity)
+date: 2026-12-14
+
+title: ASP.NET Aborted Request With NemesIIS Compilation and Shell Indicators
+details: 'Code: %Data[1]% ¦ Exception: %Data[18]% ¦ SrcIP: %Data[22]% ¦ AppPool: %Data[17]%'
+description: |
+    ASP.NET logged an aborted request (web event code 3001). A single URL path
+    contains a Visual Basic compiler directive followed by script shell object
+    creation markers associated with NemesIIS (CVE-2026-142748). Check the IIS
+    request log and worker process children to determine whether code ran.
+    %Data[1]%: Web event code
+    %Data[17]%: Application pool account
+    %Data[18]%: Exception type
+    %Data[22]%: Client IP address
+
+id: a3d88370-012b-45cb-8539-a7bca08a29b0
+level: high
+status: experimental
+logsource:
+    product: windows
+    service: application
+detection:
+    selection:
+        Channel: Application
+        Provider_Name|startswith: 'ASP.NET'
+        EventID: 1309
+        Data: '3001'
+    # The WebRequestErrorEvent has an array of unnamed Data values. Require
+    # all three markers in one URL path, before any query string.
+    selection_url:
+        Data|re: '(?i)^https?://[^/?#\s]+/[^?\r\n]*#end(?:[+\s]|%20)+externalsource\b[^?\r\n]*\bcreateobject\s*\([^?\r\n]*\bwscript\.shell\b'
+    condition: selection and selection_url
+falsepositives:
+    - Authorized vulnerability testing
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+references:
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+    - https://learn.microsoft.com/en-us/dotnet/api/system.web.management.webeventcodes.runtimeerrorrequestabort
+ruletype: Hayabusa
+
+hayabusa-sample-message: 'Event code: 3001 Event message: The request has been aborted.'
+hayabusa-sample-evtx: |
+    <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+        <System>
+            <Provider Name='ASP.NET 4.0.30319.0'/>
+            <EventID Qualifiers='32768'>1309</EventID>
+            <Level>3</Level>
+            <TimeCreated SystemTime='2026-12-14T00:00:00.0000000Z'/>
+            <EventRecordID>1</EventRecordID>
+            <Channel>Application</Channel>
+            <Computer>WEB01</Computer>
+        </System>
+        <EventData>
+            <Data>3001</Data>
+            <Data>The request has been aborted.</Data>
+            <Data>12/14/2026 12:00:00 AM</Data>
+            <Data>12/14/2026 12:00:00 AM</Data>
+            <Data>00000000000000000000000000000001</Data>
+            <Data>1</Data>
+            <Data>1</Data>
+            <Data>0</Data>
+            <Data>/LM/W3SVC/1/ROOT</Data>
+            <Data>Full</Data>
+            <Data>/</Data>
+            <Data>C:\inetpub\wwwroot\</Data>
+            <Data>WEB01</Data>
+            <Data/>
+            <Data>1234</Data>
+            <Data>w3wp.exe</Data>
+            <Data>IIS APPPOOL\DefaultAppPool</Data>
+            <Data>HttpException</Data>
+            <Data>Request timed out.</Data>
+            <Data>https://example.test/sample/#End+ExternalSource/sample/CreateObject(/sample/WScript.Shell</Data>
+            <Data>/sample/</Data>
+            <Data>192.0.2.10</Data>
+            <Data/>
+            <Data>False</Data>
+        </EventData>
+    </Event>

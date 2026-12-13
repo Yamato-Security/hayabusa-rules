@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 APPLICATION = ROOT / "hayabusa" / "builtin" / "Application"
 RULES = {
+    "abort": "App_1309_High_ASPNET-NemesIIS-AbortedRequest.yml",
     "exception": "App_1309_Med_ASPNET-UnhandledException-NemesIIS.yml",
     "compile": "App_1310_High_ASPNET-CompileError-NemesIIS.yml",
     "vb": "App_1310_Low_ASPNET-VBCompileError.yml",
@@ -43,18 +44,30 @@ class TestAspnetRules(unittest.TestCase):
 
             rows, expected = [], Counter()
 
-            def add(sample, match, replacements=None):
+            def add(sample, match, replacements=None, **overrides):
                 record = len(rows) + 1
                 data = samples[sample]["Data"].copy()
                 for index, value in (replacements or {}).items():
                     data[index - 1] = value  # Match the 1-based %Data[n]% placeholders.
                 rows.append({**samples[sample], "RecordNumber": record, "Data": data,
-                             "@timestamp": f"2026-12-13T00:00:{record:02d}.000Z"})
+                             "@timestamp": f"2026-12-13T00:00:{record:02d}.000Z", **overrides})
                 if match:
                     expected[(record, ids[match])] += 1
 
             for name in samples:
                 add(name, name)
+            path = samples["abort"]["Data"][19]
+            add("abort", "abort", {2: "要求が中止されました。", 20: path.lower().replace("+", "%20")})
+            add("abort", "abort", {20: path.replace("+", " ")})
+            add("abort", None, {1: "3005"})
+            add("abort", None, SourceName="Other")
+            add("abort", None, Channel="System")
+            add("abort", None, EventID=1310)
+            add("abort", None, {20: "https://example.test/slow.aspx"})
+            add("abort", None, {20: "https://example.test/search?q=" + path})
+            add("abort", None, {20: path.split("CreateObject")[0], 19: "CreateObject( WScript.Shell"})
+            for marker in ("#End", "CreateObject", "WScript.Shell"):
+                add("abort", None, {20: path.replace(marker, "unrelated")})
             add("viewstate", "viewstate", {2: "ビューステートの検証に失敗しました。"})
             add("viewstate", None, {1: "4008"})
             pool = r"IIS APPPOOL\NemesIIS-Lab01"
