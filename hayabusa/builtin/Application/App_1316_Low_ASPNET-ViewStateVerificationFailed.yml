@@ -6,10 +6,12 @@ title: 'ASP.NET ViewState Verification Failed'
 details: 'Code: %Data[1]% ¦ Msg: %Data[2]% ¦ URL: %Data[18]% ¦ SrcIP: %Data[26]% ¦ UA: %Data[28]% ¦ Referer: %Data[30]% ¦ AppPool: %Data[17]%'
 description: |
     ASP.NET rejected a posted ViewState whose signature didn't match the machine keys (event code 4009).
-    After a NemesIIS (CVE-2026-142748) or IIS2Bleed (CVE-2026-145705) compromise, attackers send ViewState
-    forged with stolen machine keys, and ViewState deserialization exploits show up the same way when the
-    keys are wrong or have been rotated. With the default health monitoring settings ASP.NET logs at most
-    one of these events a minute, so investigate repeated failures alongside the IIS logs.
+    A ViewState signed with valid keys passes verification and leaves no event, so this rule cannot see an
+    attacker who already holds the keys, for example after a NemesIIS (CVE-2026-142748) or IIS2Bleed
+    (CVE-2026-145705) compromise. It does catch ViewState deserialization attempts with wrong or guessed
+    keys, and forged ViewState that is still being sent after the keys were rotated. With the default health
+    monitoring settings ASP.NET logs at most one of these events a minute, so investigate repeated failures
+    alongside the IIS logs.
     %Data[1]%: Web event code (4009 = ViewState verification failed)
     %Data[2]%: Reason
     %Data[18]%: Request URL
