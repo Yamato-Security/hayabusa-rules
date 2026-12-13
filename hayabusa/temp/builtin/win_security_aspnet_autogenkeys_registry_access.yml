@@ -21,7 +21,7 @@ references:
     - https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys
     - https://support.microsoft.com/en-us/servicing/dotnetframework/troubleshooting/resolving-view-state-message-authentication-code-mac-errors
     - https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663
-author: Andrew Schwartz (@4ndr3w6), Huntress Labs
+author: Andrew Schwartz (@4ndr3w6), Huntress Labs, Zach Mathis (@yamatosecurity)
 date: 2026-12-10
 modified: 2026-12-13
 tags:
@@ -36,7 +36,7 @@ logsource:
         Enable Audit Registry success auditing and audit successful Query Value and
         Enumerate Subkeys access on the ASP.NET AutoGenKeys key and its subkeys, and on
         Software\Microsoft\ASP.NET in the profile of each application pool that loads its
-        user profile. WELA iis-auditing sets both.
+        user profile. WELA can configure both audit entries.
         Event 4663 identifies the key. It cannot tell which value was read.
 detection:
     security:
@@ -52,16 +52,21 @@ detection:
             - \pwsh.exe
             - \reg.exe
     selection_machine_keys:
+        # A similarly named HKU subkey must not bypass the profile path check.
+        ObjectName|startswith:
+            - \REGISTRY\MACHINE\
+            - HKLM\
+            - HKEY_LOCAL_MACHINE\
         ObjectName|contains|all:
             - \Microsoft\ASP.NET\
             - AutoGenKey
     selection_profile_keys:
-        # e.g. \REGISTRY\USER\S-1-5-82-...\Software\Microsoft\ASP.NET\4.0.30319.0
-        ObjectName|startswith: \REGISTRY\USER\
-        ObjectName|contains: \Software\Microsoft\ASP.NET\
+        # Match WELA's loaded profile SIDs and ASP.NET runtime version keys.
+        # A pool can run as a service or custom account as well as an IIS pool identity.
+        ObjectName|re: '(?i)^\\REGISTRY\\USER\\S-1-(?:5|12-1)(?:-[0-9]+)+\\Software\\Microsoft\\ASP\.NET\\v?[0-9]+(?:\.[0-9]+){2,3}$'
     condition: security and selection and (selection_machine_keys or selection_profile_keys)
 falsepositives:
     - An administrator or authorized diagnostic tool inspecting ASP.NET machine-key configuration
-    - WELA iis-auditing checking an application pool profile for machine keys (one PowerShell read per run, by an administrator)
+    - WELA checking an application pool profile for machine keys (one PowerShell read per run, by an administrator)
 level: medium
 ruletype: Sigma
