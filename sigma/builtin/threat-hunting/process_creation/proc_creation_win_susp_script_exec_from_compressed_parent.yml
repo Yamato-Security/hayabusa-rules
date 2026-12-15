@@ -18,7 +18,7 @@ references:
     - https://app.any.run/tasks/fa99cedc-9d2f-4115-a08e-291429ce3692
 author: '@kostastsale'
 date: 2023-02-15
-modified: 2024-08-13
+modified: 2026-12-15
 tags:
     - attack.execution
     - attack.t1059
@@ -38,8 +38,8 @@ detection:
         ParentProcessName|endswith: \winrar.exe
     selection_parent_explorer:
         CommandLine|contains:
-            - \AppData\local\temp\*.rar\
-            - \AppData\local\temp\*.zip\
+            - \\AppData\\local\\temp\\*.rar\\
+            - \\AppData\\local\\temp\\*.zip\\
         ParentProcessName|endswith: \explorer.exe
     selection_child:
         CommandLine|endswith:
