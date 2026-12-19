@@ -20,14 +20,25 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeCaption
-            - \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeText
-        NewValue|contains:
-            - encrypted
-            - Unlock-Password
-            - paying
+        - ObjectName|contains:
+              - \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeCaption
+              - \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeText
+          NewValue|contains:
+              - encrypted
+              - Unlock-Password
+              - paying
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+          ObjectValueName|startswith:
+              - LegalNoticeCaption
+              - LegalNoticeText
+          NewValue|contains:
+              - encrypted
+              - Unlock-Password
+              - paying
     condition: registry_set and selection
 falsepositives:
     - Unknown

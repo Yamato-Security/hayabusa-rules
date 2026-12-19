@@ -27,9 +27,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Security Center\UACDisableNotify
-        NewValue: DWORD (0x00000001)
+        - ObjectName|contains: \Microsoft\Security Center\UACDisableNotify
+          NewValueType: '%%1876'
+          NewValue: '1'
+        - ObjectName|endswith: \Microsoft\Security Center
+          ObjectValueName|startswith: UACDisableNotify
+          NewValueType: '%%1876'
+          NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

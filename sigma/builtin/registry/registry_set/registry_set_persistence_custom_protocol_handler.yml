@@ -21,8 +21,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|startswith: HKCR\
+        ObjectName|re: (?i)^HKCR(?:\\|$)
         NewValue|startswith: 'URL:'
     filter_main_ms_trusted:
         NewValue|startswith: URL:ms-

@@ -22,10 +22,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName:
-            - \REGISTRY\MACHINE\System\CurrentControlSet\Services\NalDrv\ImagePath
-            - \REGISTRY\MACHINE\System\CurrentControlSet\Services\PROCEXP152\ImagePath
+        ObjectName|re:
+            - (?i)^\\REGISTRY\\MACHINE\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\NalDrv$
+            - (?i)^\\REGISTRY\\MACHINE\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\PROCEXP152$
+        ObjectValueName: ImagePath
     filter:
         ProcessName|endswith:
             # Please add the full paths that you use in your environment to tighten the rule

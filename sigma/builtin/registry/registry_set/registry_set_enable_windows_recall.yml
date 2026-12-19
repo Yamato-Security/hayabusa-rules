@@ -27,11 +27,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         # HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\WindowsAI\DisableAIDataAnalysis
         # HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\DisableAIDataAnalysis
-        ObjectName|endswith: \Software\Policies\Microsoft\Windows\WindowsAI\DisableAIDataAnalysis
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \Software\Policies\Microsoft\Windows\WindowsAI
+        ObjectValueName: DisableAIDataAnalysis
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Legitimate use/activation of Windows Recall

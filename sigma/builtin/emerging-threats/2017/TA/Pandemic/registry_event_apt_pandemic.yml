@@ -23,7 +23,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \SYSTEM\CurrentControlSet\services\null\Instance
+        - ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\services\\null\\Instance
+        - ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\services\\null$
+          ObjectValueName|startswith: Instance
     condition: registry_event and selection
 falsepositives:
     - Unknown

@@ -25,9 +25,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Services\
-        ObjectName|endswith: \Instances\Sysmon Instance\Altitude
+        ObjectName|re: (?i)\\Services(?:\\|$)
+        ObjectName|endswith: \Instances\Sysmon Instance
+        ObjectValueName: Altitude
     filter_main_default_altitude:
         NewValue: 385201
     condition: registry_set and (selection and not 1 of filter_main_*)

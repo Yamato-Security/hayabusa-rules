@@ -21,9 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Control\Session Manager\Configuration Manager\EnablePeriodicBackup
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: \Control\Session Manager\Configuration Manager
+        ObjectValueName: EnablePeriodicBackup
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Legitimate need for RegBack feature by administrators.

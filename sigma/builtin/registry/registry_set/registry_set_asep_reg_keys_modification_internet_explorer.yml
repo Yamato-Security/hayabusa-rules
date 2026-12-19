@@ -25,28 +25,47 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     ie:
-        ObjectName|contains:
-            - \Software\Wow6432Node\Microsoft\Internet Explorer
-            - \Software\Microsoft\Internet Explorer
+        - ObjectName|contains:
+              - \Software\Wow6432Node\Microsoft\Internet Explorer
+              - \Software\Microsoft\Internet Explorer
+        - ObjectName|endswith:
+              - \Software\Wow6432Node\Microsoft
+              - \Software\Microsoft
+          ObjectValueName|startswith: Internet Explorer
     ie_details:
-        ObjectName|contains:
-            - \Toolbar
-            - \Extensions
-            - \Explorer Bars
+        - ObjectName|contains:
+              - \Toolbar
+              - \Extensions
+              - \Explorer Bars
+        - ObjectValueName|startswith:
+              - Toolbar
+              - Extensions
+              - Explorer Bars
     filter_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_extensions:
-        ObjectName|contains:
-            - \Extensions\{2670000A-7350-4f3c-8081-5663EE0C6C49}
-            - \Extensions\{31D09BA0-12F5-4CCE-BE8A-2923E76605DA}
-            - \Extensions\{789FE86F-6FC4-46A1-9849-EDE0DB0C95CA}
-            - \Extensions\{A95fe080-8f5d-11d2-a20b-00aa003c157a}
+        - ObjectName|contains:
+              - \Extensions\{2670000A-7350-4f3c-8081-5663EE0C6C49}
+              - \Extensions\{31D09BA0-12F5-4CCE-BE8A-2923E76605DA}
+              - \Extensions\{789FE86F-6FC4-46A1-9849-EDE0DB0C95CA}
+              - \Extensions\{A95fe080-8f5d-11d2-a20b-00aa003c157a}
+        - ObjectName|endswith: \Extensions
+          ObjectValueName|startswith:
+              - '{2670000A-7350-4f3c-8081-5663EE0C6C49}'
+              - '{31D09BA0-12F5-4CCE-BE8A-2923E76605DA}'
+              - '{789FE86F-6FC4-46A1-9849-EDE0DB0C95CA}'
+              - '{A95fe080-8f5d-11d2-a20b-00aa003c157a}'
     filter_toolbar:
-        ObjectName|endswith:
-            - \Toolbar\ShellBrowser\ITBar7Layout
-            - \Toolbar\ShowDiscussionButton
-            - \Toolbar\Locked
+        - ObjectName|endswith: \Toolbar\ShellBrowser
+          ObjectValueName: ITBar7Layout
+        - ObjectName|endswith: \Toolbar
+          ObjectValueName:
+              - ShowDiscussionButton
+              - Locked
     condition: registry_set and (ie and ie_details and not 1 of filter_*)
 falsepositives:
     - Legitimate software automatically (mostly, during installation) sets up autorun keys for legitimate reason

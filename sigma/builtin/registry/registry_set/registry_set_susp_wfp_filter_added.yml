@@ -24,8 +24,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \BFE\Parameters\Policy\Persistent\Filter\
+        ObjectName|re: (?i)\\BFE\\Parameters\\Policy\\Persistent\\Filter(?:\\|$)
     filter_main_svchost:
         ProcessName:
             - C:\Windows\System32\svchost.exe

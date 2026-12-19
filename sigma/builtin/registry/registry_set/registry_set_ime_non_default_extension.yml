@@ -24,10 +24,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Control\Keyboard Layouts\
-            - Ime File
+        - ObjectName|re: (?i)\\Control\\Keyboard Layouts(?:\\|$)
+          ObjectName|contains: Ime File
+        - ObjectName|re: (?i)\\Control\\Keyboard Layouts(?:\\|$)
+          ObjectValueName|contains: Ime File
     filter_main_known_extension:
         NewValue|endswith: .ime
     condition: registry_set and (selection and not 1 of filter_main_*)

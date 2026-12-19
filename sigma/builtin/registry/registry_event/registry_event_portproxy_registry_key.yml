@@ -25,7 +25,7 @@ detection:
         Channel: Security
     selection:
         # Example: HKLM\System\CurrentControlSet\Services\PortProxy\v4tov4\tcp\0.0.0.0/1337
-        ObjectName|contains: \Services\PortProxy\v4tov4\tcp\
+        ObjectName|re: (?i)\\Services\\PortProxy\\v4tov4\\tcp(?:\\|$)
     condition: registry_event and selection
 falsepositives:
     - WSL2 network bridge PowerShell script used for WSL/Kubernetes/Docker (e.g. https://github.com/microsoft/WSL/issues/4150#issuecomment-504209723)

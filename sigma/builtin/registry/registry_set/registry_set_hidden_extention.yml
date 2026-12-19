@@ -22,12 +22,19 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_HideFileExt:
-        ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\HideFileExt
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ObjectValueName: HideFileExt
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_Hidden:
-        ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Hidden
-        NewValue: DWORD (0x00000002)
+        ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ObjectValueName: Hidden
+        NewValueType: '%%1876'
+        NewValue: '2'
     condition: registry_set and (1 of selection_*)
 falsepositives:
     - Administrative scripts

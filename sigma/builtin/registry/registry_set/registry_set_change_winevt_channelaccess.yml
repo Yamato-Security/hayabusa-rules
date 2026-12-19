@@ -22,9 +22,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\
-        ObjectName|endswith: \ChannelAccess
+        ObjectName|re: (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels(?:\\|$)
+        ObjectValueName: ChannelAccess
         NewValue|contains:
             - (A;;0x1;;;LA)   # Local administrator having GENERIC ALL
             - (A;;0x1;;;SY)   # Local System having GENERIC ALL

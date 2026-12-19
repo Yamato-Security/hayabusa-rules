@@ -26,36 +26,75 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \SOFTWARE\Wow6432Node\Microsoft\Windows CE Services\AutoStart
-            - \Software\Wow6432Node\Microsoft\Command Processor\Autorun
-            - \SOFTWARE\Wow6432Node\Microsoft\Active Setup\Installed Components
-            - \SOFTWARE\Microsoft\Windows CE Services\AutoStartOnDisconnect
-            - \SOFTWARE\Microsoft\Windows CE Services\AutoStartOnConnect
-            - \SYSTEM\Setup\CmdLine
-            - \Software\Microsoft\Ctf\LangBarAddin
-            - \Software\Microsoft\Command Processor\Autorun
-            - \SOFTWARE\Microsoft\Active Setup\Installed Components
-            - \SOFTWARE\Classes\Protocols\Handler
-            - \SOFTWARE\Classes\Protocols\Filter
-            - \SOFTWARE\Classes\Htmlfile\Shell\Open\Command\(Default)
-            - \Environment\UserInitMprLogonScript
-            - \SOFTWARE\Policies\Microsoft\Windows\Control Panel\Desktop\Scrnsave.exe
-            - \Software\Microsoft\Internet Explorer\UrlSearchHooks
-            - \SOFTWARE\Microsoft\Internet Explorer\Desktop\Components
-            - \Software\Classes\Clsid\{AB8902B4-09CA-4bb6-B78D-A8F59079A8D5}\Inprocserver32
-            - \Control Panel\Desktop\Scrnsave.exe
+        - ObjectName|contains:
+              - \SOFTWARE\Wow6432Node\Microsoft\Windows CE Services\AutoStart
+              - \Software\Wow6432Node\Microsoft\Command Processor\Autorun
+              - \SOFTWARE\Wow6432Node\Microsoft\Active Setup\Installed Components
+              - \SOFTWARE\Microsoft\Windows CE Services\AutoStartOnDisconnect
+              - \SOFTWARE\Microsoft\Windows CE Services\AutoStartOnConnect
+              - \SYSTEM\Setup\CmdLine
+              - \Software\Microsoft\Ctf\LangBarAddin
+              - \Software\Microsoft\Command Processor\Autorun
+              - \SOFTWARE\Microsoft\Active Setup\Installed Components
+              - \SOFTWARE\Classes\Protocols\Handler
+              - \SOFTWARE\Classes\Protocols\Filter
+              - \SOFTWARE\Classes\Htmlfile\Shell\Open\Command\(Default)
+              - \Environment\UserInitMprLogonScript
+              - \SOFTWARE\Policies\Microsoft\Windows\Control Panel\Desktop\Scrnsave.exe
+              - \Software\Microsoft\Internet Explorer\UrlSearchHooks
+              - \SOFTWARE\Microsoft\Internet Explorer\Desktop\Components
+              - \Software\Classes\Clsid\{AB8902B4-09CA-4bb6-B78D-A8F59079A8D5}\Inprocserver32
+              - \Control Panel\Desktop\Scrnsave.exe
+        - ObjectName|endswith: \SOFTWARE\Wow6432Node\Microsoft\Windows CE Services
+          ObjectValueName|startswith: AutoStart
+        - ObjectName|endswith:
+              - \Software\Wow6432Node\Microsoft\Command Processor
+              - \Software\Microsoft\Command Processor
+          ObjectValueName|startswith: Autorun
+        - ObjectName|endswith:
+              - \SOFTWARE\Wow6432Node\Microsoft\Active Setup
+              - \SOFTWARE\Microsoft\Active Setup
+          ObjectValueName|startswith: Installed Components
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows CE Services
+          ObjectValueName|startswith:
+              - AutoStartOnDisconnect
+              - AutoStartOnConnect
+        - ObjectName|endswith: \SYSTEM\Setup
+          ObjectValueName|startswith: CmdLine
+        - ObjectName|endswith: \Software\Microsoft\Ctf
+          ObjectValueName|startswith: LangBarAddin
+        - ObjectName|endswith: \SOFTWARE\Classes\Protocols
+          ObjectValueName|startswith:
+              - Handler
+              - Filter
+        - ObjectName|endswith: \SOFTWARE\Classes\Htmlfile\Shell\Open\Command
+          ObjectValueName: ''
+        - ObjectName|endswith: \Environment
+          ObjectValueName|startswith: UserInitMprLogonScript
+        - ObjectName|endswith:
+              - \SOFTWARE\Policies\Microsoft\Windows\Control Panel\Desktop
+              - \Control Panel\Desktop
+          ObjectValueName|startswith: Scrnsave.exe
+        - ObjectName|endswith: \Software\Microsoft\Internet Explorer
+          ObjectValueName|startswith: UrlSearchHooks
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Internet Explorer\Desktop
+          ObjectValueName|startswith: Components
+        - ObjectName|endswith: \Software\Classes\Clsid\{AB8902B4-09CA-4bb6-B78D-A8F59079A8D5}
+          ObjectValueName|startswith: Inprocserver32
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_null:
         NewValue: null
     filter_main_poqexec:
         ProcessName: C:\Windows\System32\poqexec.exe
     filter_optional_msoffice:
-        - ObjectName|contains:
-              - \Office\ClickToRun\REGISTRY\MACHINE\Software\Classes\PROTOCOLS\Handler\
-              - \ClickToRunStore\HKMU\SOFTWARE\Classes\PROTOCOLS\Handler\
+        - ObjectName|re:
+              - (?i)\\Office\\ClickToRun\\REGISTRY\\MACHINE\\Software\\Classes\\PROTOCOLS\\Handler(?:\\|$)
+              - (?i)\\ClickToRunStore\\HKMU\\SOFTWARE\\Classes\\PROTOCOLS\\Handler(?:\\|$)
         - NewValue:
               - '{314111c7-a502-11d2-bbca-00c04f8ec294}'
               - '{3459B272-CC19-4448-86C9-DDC3B4B2FAD3}'
@@ -63,11 +102,17 @@ detection:
               - '{5504BE45-A83B-4808-900A-3A5C36E7F77A}'
               - '{807583E5-5146-11D5-A672-00B0D022E945}'
     filter_optional_chrome:
-        ObjectName|contains: \SOFTWARE\Microsoft\Active Setup\Installed Components\{8A69D345-D564-463c-AFF1-A69D9E530F96}
+        - ObjectName|contains: \SOFTWARE\Microsoft\Active Setup\Installed Components\{8A69D345-D564-463c-AFF1-A69D9E530F96}
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Active Setup\Installed Components
+          ObjectValueName|startswith: '{8A69D345-D564-463c-AFF1-A69D9E530F96}'
     filter_optional_edge:
-        ObjectName|contains: \SOFTWARE\Microsoft\Active Setup\Installed Components\{9459C573-B17A-45AE-9F64-1857B5D58CEE}
+        - ObjectName|contains: \SOFTWARE\Microsoft\Active Setup\Installed Components\{9459C573-B17A-45AE-9F64-1857B5D58CEE}
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Active Setup\Installed Components
+          ObjectValueName|startswith: '{9459C573-B17A-45AE-9F64-1857B5D58CEE}'
     filter_optional_IE:
-        ObjectName|contains: \Software\Microsoft\Active Setup\Installed Components\{89820200-ECBD-11cf-8B85-00AA005B4383}
+        - ObjectName|contains: \Software\Microsoft\Active Setup\Installed Components\{89820200-ECBD-11cf-8B85-00AA005B4383}
+        - ObjectName|endswith: \Software\Microsoft\Active Setup\Installed Components
+          ObjectValueName|startswith: '{89820200-ECBD-11cf-8B85-00AA005B4383}'
     filter_optional_integrator:
         ProcessName:
             - C:\Program Files (x86)\Microsoft Office\root\integration\integrator.exe

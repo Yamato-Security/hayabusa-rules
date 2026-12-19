@@ -23,9 +23,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \PROTOCOLS\\Handler\rogue\CLSID
-        NewValue: '{026CC6D7-34B2-33D5-B551-CA31EB6CE345}'
+        - ObjectName|contains: \PROTOCOLS\\Handler\rogue\CLSID
+          NewValue: '{026CC6D7-34B2-33D5-B551-CA31EB6CE345}'
+        - ObjectName|endswith: \PROTOCOLS\\Handler\rogue
+          ObjectValueName|startswith: CLSID
+          NewValue: '{026CC6D7-34B2-33D5-B551-CA31EB6CE345}'
     condition: registry_set and selection
 falsepositives:
     - Unlikely

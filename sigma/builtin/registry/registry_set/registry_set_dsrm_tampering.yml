@@ -31,10 +31,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Control\Lsa\DsrmAdminLogonBehavior
+        ObjectName|endswith: \Control\Lsa
+        ObjectValueName: DsrmAdminLogonBehavior
     filter_main_default_value:
-        NewValue: DWORD (0x00000000)
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and (selection and not 1 of filter_main_*)
 falsepositives:
     - Unknown

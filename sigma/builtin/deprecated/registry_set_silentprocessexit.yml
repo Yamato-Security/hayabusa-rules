@@ -21,9 +21,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: Microsoft\Windows NT\CurrentVersion\SilentProcessExit
-        NewValue|contains: MonitorProcess
+        - ObjectName|contains: Microsoft\Windows NT\CurrentVersion\SilentProcessExit
+          NewValue|contains: MonitorProcess
+        - ObjectName|endswith: Microsoft\Windows NT\CurrentVersion
+          ObjectValueName|startswith: SilentProcessExit
+          NewValue|contains: MonitorProcess
     condition: registry_set and selection
 falsepositives:
     - Unknown

@@ -20,9 +20,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AeDebug\Debugger
-        NewValue|endswith: .dll
+        - ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AeDebug\Debugger
+          NewValue|endswith: .dll
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AeDebug
+          ObjectValueName|startswith: Debugger
+          NewValue|endswith: .dll
     filter:
         NewValue: '"C:\WINDOWS\system32\vsjitdebugger.exe" -p %ld -e %ld -j 0x%p'
     condition: registry_set and (selection and not filter)

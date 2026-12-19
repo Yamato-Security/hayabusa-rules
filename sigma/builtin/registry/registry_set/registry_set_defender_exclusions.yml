@@ -22,8 +22,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection2:
-        ObjectName|contains: \Microsoft\Windows Defender\Exclusions
+        - ObjectName|contains: \Microsoft\Windows Defender\Exclusions
+        - ObjectName|endswith: \Microsoft\Windows Defender
+          ObjectValueName|startswith: Exclusions
     condition: registry_set and selection2
 falsepositives:
     - Administrator actions

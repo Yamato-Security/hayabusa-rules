@@ -25,8 +25,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Services\LanmanServer\Parameters\MaxMpxCt
+        ObjectName|endswith: \Services\LanmanServer\Parameters
+        ObjectValueName: MaxMpxCt
     condition: registry_set and selection
 falsepositives:
     - Unknown

@@ -25,22 +25,27 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_path:
-        ObjectName|contains|all:
-            - \SOFTWARE\Microsoft\Office\
-            - \Security\ProtectedView\
+        ObjectName|all|re:
+            - (?i)\\SOFTWARE\\Microsoft\\Office(?:\\|$)
+            - (?i)\\Security\\ProtectedView(?:\\|$)
     selection_values_1:
-        NewValue: DWORD (0x00000001)
-        ObjectName|endswith:
-            - \DisableAttachementsInPV
-            - \DisableInternetFilesInPV
-            - \DisableIntranetCheck
-            - \DisableUnsafeLocationsInPV
+        NewValueType: '%%1876'
+        NewValue: '1'
+        ObjectValueName:
+            - DisableAttachementsInPV
+            - DisableInternetFilesInPV
+            - DisableIntranetCheck
+            - DisableUnsafeLocationsInPV
     selection_values_0:
-        NewValue: DWORD (0x00000000)
-        ObjectName|endswith:
-            - \enabledatabasefileprotectedview
-            - \enableforeigntextfileprotectedview
+        NewValueType: '%%1876'
+        NewValue: '0'
+        ObjectValueName:
+            - enabledatabasefileprotectedview
+            - enableforeigntextfileprotectedview
     condition: registry_set and (selection_path and 1 of selection_values_*)
 falsepositives:
     - Unlikely

@@ -1,54 +1,72 @@
-title: Webshell Detection With Command Line Keywords
-id: 4813c11a-4bdc-92a9-9044-7c0876721684
+title: Suspicious Web Server Child Process Reconnaissance Activity
+id: b89edd67-19bc-8e17-7967-2c47614dadee
 related:
     - id: bed2a484-9348-4143-8a8a-b801c979301c
       type: derived
 status: test
-description: Detects certain command line parameters often used during reconnaissance activity via web shells
+description: |
+    Detects certain command line parameters often used during reconnaissance activity via web shells
+    or following successful remote code execution (RCE) on a web server process.
 references:
     - https://www.fireeye.com/blog/threat-research/2013/08/breaking-down-the-china-chopper-web-shell-part-ii.html
     - https://unit42.paloaltonetworks.com/bumblebee-webshell-xhunt-campaign/
     - https://www.huntress.com/blog/threat-advisory-oh-no-cleo-cleo-software-actively-being-exploited-in-the-wild
 author: Florian Roth (Nextron Systems), Jonhnathan Ribeiro, Anton Kutepov, oscd.community, Chad Hudson, Matt Anderson
 date: 2017-01-01
-modified: 2026-07-14
+modified: 2026-12-19
 tags:
+    - attack.initial-access
     - attack.persistence
     - attack.discovery
+    - attack.t1190
     - attack.t1505.003
     - attack.t1018
     - attack.t1033
     - attack.t1087
-    - sysmon
 logsource:
     category: process_creation
     product: windows
 detection:
     process_creation:
-        EventID: 1
-        Channel: Microsoft-Windows-Sysmon/Operational
+        EventID: 4688
+        Channel: Security
     selection_webserver_image:
-        ParentImage|endswith:
-            - \w3wp.exe
-            - \php-cgi.exe
-            - \nginx.exe
-            - \httpd.exe
+        ParentProcessName|endswith:
+            - \ArcSOC.exe
+            - \apache.exe
+            - \apache2.exe
             - \caddy.exe
+            - \frankenphp.exe
+            - \httpd.exe
+            - \iisexpress.exe
+            - \lighttpd.exe
+            - \nginx.exe
+            - \php-cgi.exe
+            - \php-fpm.exe
+            - \php-win.exe
+            - \php.exe
+            - \phpdbg.exe
+            - \roadrunner.exe
+            - \tomcat.exe
+            - \tomcat10.exe
+            - \tomcat9.exe
+            - \unit.exe
+            - \w3wp.exe
             - \ws_tomcatservice.exe
     selection_webserver_characteristics_tomcat1:
-        ParentImage|endswith:
+        ParentProcessName|endswith:
             - \java.exe
             - \javaw.exe
-        ParentImage|contains:
+        ParentProcessName|contains:
             - -tomcat-
             - \tomcat
     selection_webserver_characteristics_tomcat2:
-        ParentImage|endswith:
-            - \java.exe
-            - \javaw.exe
         CommandLine|contains:
             - catalina.jar
             - CATALINA_HOME
+        ParentProcessName|endswith:
+            - \java.exe
+            - \javaw.exe
     selection_susp_net_utility:
         OriginalFileName:
             - net.exe
@@ -68,18 +86,18 @@ detection:
         OriginalFileName: wmic.exe
         CommandLine|contains: ' /node:'
     selection_susp_powershell_cli:
-        Image|endswith:
-            - \cmd.exe
-            - \powershell.exe
-            - \pwsh.exe
         CommandLine|contains:
             - ' -enc '
             - ' -EncodedCommand '
             - ' -w hidden '
             - ' -windowstyle hidden'
             - .WebClient).Download
+        NewProcessName|endswith:
+            - \cmd.exe
+            - \powershell.exe
+            - \pwsh.exe
     selection_susp_misc_discovery_binaries:
-        - Image|endswith:
+        - NewProcessName|endswith:
               - \dsquery.exe
               - \find.exe
               - \findstr.exe

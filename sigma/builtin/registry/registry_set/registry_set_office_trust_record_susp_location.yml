@@ -24,16 +24,28 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_value:
-        ObjectName|contains: \Security\Trusted Documents\TrustRecords
+        - ObjectName|contains: \Security\Trusted Documents\TrustRecords
+        - ObjectName|endswith: \Security\Trusted Documents
+          ObjectValueName|startswith: TrustRecords
     selection_paths:
-        ObjectName|contains:
-            - /AppData/Local/Microsoft/Windows/INetCache/
-            - /AppData/Local/Temp/
-            - /PerfLogs/
-            - C:/Users/Public/
-            - file:///D:/
-            - file:///E:/
+        - ObjectName|contains:
+              - /AppData/Local/Microsoft/Windows/INetCache/
+              - /AppData/Local/Temp/
+              - /PerfLogs/
+              - C:/Users/Public/
+              - file:///D:/
+              - file:///E:/
+        - ObjectValueName|contains:
+              - /AppData/Local/Microsoft/Windows/INetCache/
+              - /AppData/Local/Temp/
+              - /PerfLogs/
+              - C:/Users/Public/
+              - file:///D:/
+              - file:///E:/
     condition: registry_set and (all of selection_*)
 falsepositives:
     - Unlikely

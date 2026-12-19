@@ -23,23 +23,39 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Control\Print\Monitors\
+        ObjectName|re: (?i)\\Control\\Print\\Monitors(?:\\|$)
         NewValue|endswith: .dll
     filter_optional_cutepdf:
-        ProcessName: C:\Windows\System32\spoolsv.exe
-        ObjectName|contains: \Control\Print\Monitors\CutePDF Writer Monitor v4.0\Driver
-        NewValue: cpwmon64_v40.dll
-        SubjectUserName|contains: # covers many language settings
-            - AUTHORI
-            - AUTORI
+        - ObjectName|contains: \Control\Print\Monitors\CutePDF Writer Monitor v4.0\Driver
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          NewValue: cpwmon64_v40.dll
+          SubjectUserName|contains: # covers many language settings
+              - AUTHORI
+              - AUTORI
+        - ObjectName|endswith: \Control\Print\Monitors\CutePDF Writer Monitor v4.0
+          ObjectValueName|startswith: Driver
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          NewValue: cpwmon64_v40.dll
+          SubjectUserName|contains: # covers many language settings
+              - AUTHORI
+              - AUTORI
     filter_optional_monvnc:
-        ObjectName|contains: \Control\Print\Monitors\MONVNC\Driver
+        - ObjectName|contains: \Control\Print\Monitors\MONVNC\Driver
+        - ObjectName|endswith: \Control\Print\Monitors\MONVNC
+          ObjectValueName|startswith: Driver
     filter_optional_vnc:
-        ObjectName|contains|all:
-            - Control\Print\Environments\
-            - \Drivers\
-            - \VNC Printer
+        - ObjectName|all|re:
+              - (?i)Control\\Print\\Environments(?:\\|$)
+              - (?i)\\Drivers(?:\\|$)
+          ObjectName|contains: \VNC Printer
+        - ObjectName|all|re:
+              - (?i)Control\\Print\\Environments(?:\\|$)
+              - (?i)\\Drivers(?:\\|$)
+          ObjectValueName|startswith: VNC Printer
     condition: registry_set and (selection and not 1 of filter_optional_*)
 falsepositives:
     - Unknown

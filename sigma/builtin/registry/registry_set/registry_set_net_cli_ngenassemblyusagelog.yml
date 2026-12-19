@@ -24,8 +24,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: SOFTWARE\Microsoft\.NETFramework\NGenAssemblyUsageLog
+        ObjectName|endswith: SOFTWARE\Microsoft\.NETFramework
+        ObjectValueName: NGenAssemblyUsageLog
     condition: registry_set and selection
 falsepositives:
     - Unknown

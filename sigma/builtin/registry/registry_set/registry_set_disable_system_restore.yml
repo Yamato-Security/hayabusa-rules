@@ -22,14 +22,27 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Policies\Microsoft\Windows NT\SystemRestore
-            - \Microsoft\Windows NT\CurrentVersion\SystemRestore
-        ObjectName|endswith:
-            - DisableConfig
-            - DisableSR
-        NewValue: DWORD (0x00000001)
+        - ObjectName|contains:
+              - \Policies\Microsoft\Windows NT\SystemRestore
+              - \Microsoft\Windows NT\CurrentVersion\SystemRestore
+          ObjectValueName|endswith:
+              - DisableConfig
+              - DisableSR
+          NewValueType: '%%1876'
+          NewValue: '1'
+        - ObjectName|endswith:
+              - \Policies\Microsoft\Windows NT
+              - \Microsoft\Windows NT\CurrentVersion
+          ObjectValueName|startswith: SystemRestore
+          ObjectValueName|endswith:
+              - DisableConfig
+              - DisableSR
+          NewValueType: '%%1876'
+          NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

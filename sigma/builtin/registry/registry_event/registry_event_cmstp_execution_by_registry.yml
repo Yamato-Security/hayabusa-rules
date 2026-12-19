@@ -28,14 +28,15 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cmmgr32.exe\
+        ObjectName|re: (?i)SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\cmmgr32\.exe(?:\\|$)
     filter_main_cmcfg32:
-        ObjectName|endswith: SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cmmgr32.exe\CmstpExtensionDll
+        ObjectName|endswith: SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\cmmgr32.exe
+        ObjectValueName: CmstpExtensionDll
         NewValue:
             - C:\Windows\System32\cmcfg32.dll
             - C:\Windows\SysWOW64\cmcfg32.dll
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_event and (selection and not 1 of filter_main_*)
 falsepositives:
     - Legitimate CMSTP use (unlikely in modern enterprise environments)

@@ -22,10 +22,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Software\Microsoft\Fax\Device Providers\
-            - \ImageName
+        - ObjectName|re: (?i)\\Software\\Microsoft\\Fax\\Device Providers(?:\\|$)
+          ObjectName|contains: \ImageName
+        - ObjectName|re: (?i)\\Software\\Microsoft\\Fax\\Device Providers(?:\\|$)
+          ObjectValueName|startswith: ImageName
     filter:
         NewValue: '%systemroot%\system32\fxst30.dll'
     condition: registry_set and (selection and not filter)

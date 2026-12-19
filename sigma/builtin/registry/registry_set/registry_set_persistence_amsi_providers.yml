@@ -23,23 +23,36 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\AMSI\Providers\
-            - \SOFTWARE\WOW6432Node\Microsoft\AMSI\Providers\
+        ObjectName|re:
+            - (?i)\\SOFTWARE\\Microsoft\\AMSI\\Providers(?:\\|$)
+            - (?i)\\SOFTWARE\\WOW6432Node\\Microsoft\\AMSI\\Providers(?:\\|$)
     filter_optional_avast:
-        ProcessName:
-            - C:\Program Files\Avast Software\Avast\RegSvr.exe
-            - C:\Program Files\Avast Software\Avast\x86\RegSvr.exe
-        ObjectName|contains: \{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}
+        - ObjectName|contains: \{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}
+          ProcessName:
+              - C:\Program Files\Avast Software\Avast\RegSvr.exe
+              - C:\Program Files\Avast Software\Avast\x86\RegSvr.exe
+        - ObjectValueName|startswith: '{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}'
+          ProcessName:
+              - C:\Program Files\Avast Software\Avast\RegSvr.exe
+              - C:\Program Files\Avast Software\Avast\x86\RegSvr.exe
     filter_optional_avg:
-        ProcessName:
-            - C:\Program Files\AVG\Antivirus\RegSvr.exe
-            - C:\Program Files\AVG\Antivirus\x86\RegSvr.exe
-        ObjectName|contains: \{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}
+        - ObjectName|contains: \{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}
+          ProcessName:
+              - C:\Program Files\AVG\Antivirus\RegSvr.exe
+              - C:\Program Files\AVG\Antivirus\x86\RegSvr.exe
+        - ObjectValueName|startswith: '{FB904E4E-D2C7-4C8D-8492-B620BB9896B1}'
+          ProcessName:
+              - C:\Program Files\AVG\Antivirus\RegSvr.exe
+              - C:\Program Files\AVG\Antivirus\x86\RegSvr.exe
     filter_optional_avira:
-        ProcessName: C:\Program Files\Avira\Endpoint Protection SDK\endpointprotection.exe
-        ObjectName|contains: \{00000001-3DCC-4B48-A82E-E2071FE58E05}
+        - ObjectName|contains: \{00000001-3DCC-4B48-A82E-E2071FE58E05}
+          ProcessName: C:\Program Files\Avira\Endpoint Protection SDK\endpointprotection.exe
+        - ObjectValueName|startswith: '{00000001-3DCC-4B48-A82E-E2071FE58E05}'
+          ProcessName: C:\Program Files\Avira\Endpoint Protection SDK\endpointprotection.exe
     condition: registry_set and (selection and not 1 of filter_optional_*)
 falsepositives:
     - Legitimate security products adding their own AMSI providers. Filter these according to your environment.

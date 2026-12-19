@@ -32,33 +32,45 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_keys:
-        ObjectName|contains:
-            - Control Panel\Desktop
-            - CurrentVersion\Policies\ActiveDesktop
-            - CurrentVersion\Policies\System
+        - ObjectName|contains:
+              - Control Panel\Desktop
+              - CurrentVersion\Policies\ActiveDesktop
+              - CurrentVersion\Policies\System
+        - ObjectName|endswith: Control Panel
+          ObjectValueName|startswith: Desktop
+        - ObjectName|endswith: CurrentVersion\Policies
+          ObjectValueName|startswith:
+              - ActiveDesktop
+              - System
     selection_values_1:
-        ObjectName|endswith: NoChangingWallpaper
-        NewValue: DWORD (0x00000001)
+        ObjectValueName|endswith: NoChangingWallpaper
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_values_2:
-        ObjectName|endswith: \Wallpaper
+        ObjectValueName: Wallpaper
     selection_values_3:
-        ObjectName|endswith: \WallpaperStyle
+        ObjectValueName: WallpaperStyle
         NewValue: '2'
     filter_main_svchost:
         # Note: Excluding GPO changes
         ProcessName|endswith: \svchost.exe
     filter_main_empty:
-        ObjectName|endswith: \Control Panel\Desktop\Wallpaper
-        NewValue: (Empty)
+        ObjectName|endswith: \Control Panel\Desktop
+        ObjectValueName: Wallpaper
+        NewValue: ''
     filter_main_explorer:
         # Normally Explorer.exe is the process that changes the desktop background
         ProcessName|endswith: C:\Windows\Explorer.EXE
     filter_optional_ec2launch:
+        ObjectName|endswith: \Control Panel\Desktop
+        ObjectValueName: Wallpaper
         ProcessName:
             - C:\Program Files\Amazon\EC2Launch\EC2Launch.exe
             - C:\Program Files (x86)\Amazon\EC2Launch\EC2Launch.exe
-        ObjectName|endswith: \Control Panel\Desktop\Wallpaper
     condition: registry_set and (selection_keys and 1 of selection_values_* and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Administrative scripts that change the desktop background to a company logo or other image.

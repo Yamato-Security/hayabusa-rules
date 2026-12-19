@@ -24,28 +24,41 @@ detection:
         EventID: 4657
         Channel: Security
     selection_regkey:
-        ObjectName|contains|all:
-            - SYSTEM\
-            - ControlSet
-            - \Control\Lsa
+        - ObjectName|re: (?i)SYSTEM(?:\\|$)
+          ObjectName|contains|all:
+              - ControlSet
+              - \Control\Lsa
+        - ObjectName|re: (?i)SYSTEM(?:\\|$)
+          ObjectName|contains: ControlSet
+          ObjectName|endswith: \Control
+          ObjectValueName|startswith: Lsa
+        - ObjectName|re: (?i)SYSTEM(?:\\|$)
+          ObjectValueName|contains: ControlSet
+          ObjectName|contains: \Control\Lsa
+        - ObjectName|re: (?i)SYSTEM(?:\\|$)
+          ObjectValueName|contains: ControlSet
+          ObjectName|endswith: \Control
+          ObjectValueName|startswith: Lsa
     selection_value_lmcompatibilitylevel:
-        ObjectName|endswith: \lmcompatibilitylevel
+        ObjectValueName: lmcompatibilitylevel
+        NewValueType: '%%1876'
         NewValue:
-            - DWORD (0x00000000)
-            - DWORD (0x00000001)
-            - DWORD (0x00000002)
+            - '0'
+            - '1'
+            - '2'
     selection_value_ntlmminclientsec:
-        ObjectName|endswith: \NtlmMinClientSec
+        ObjectValueName: NtlmMinClientSec
+        NewValueType: '%%1876'
         NewValue:
-            - DWORD (0x00000000)   # No Security
-            - DWORD (0x00000010)   # Only Integrity
-            - DWORD (0x00000020)   # Only confidentiality
-            - DWORD (0x00000030)   # Both Integrity and confidentiality
+            - '0'
+            - '16'
+            - '32'
+            - '48'
     selection_value_restrictsendingntlmtraffic:
         # Note: The obvious values with issues are 0x00000000 (allow all) and 0x00000001 (audit).
         # 0x00000002 can be secure but only if "ClientAllowedNTLMServers" is properly configured
         # Hence all values should be monitored and investigated
-        ObjectName|endswith: \RestrictSendingNTLMTraffic
+        ObjectValueName: RestrictSendingNTLMTraffic
     condition: registry_event and (selection_regkey and 1 of selection_value_*)
 falsepositives:
     - Services or tools that set the values to more restrictive values

@@ -26,28 +26,51 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     root:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches(?:\\|$)
     selection_autorun:
         # Launching PreCleanupString / CleanupString programs w/o gui, i.e. while using e.g. /autoclean
-        ObjectName|contains: \Autorun
-        NewValue: DWORD (0x00000001)
+        - ObjectName|contains: \Autorun
+          NewValueType: '%%1876'
+          NewValue: '1'
+        # Launching PreCleanupString / CleanupString programs w/o gui, i.e. while using e.g. /autoclean
+        - ObjectValueName|startswith: Autorun
+          NewValueType: '%%1876'
+          NewValue: '1'
     selection_pre_after:
-        ObjectName|contains:
-            - \CleanupString
-            - \PreCleanupString
-        NewValue|contains:
+        - ObjectName|contains:
+              - \CleanupString
+              - \PreCleanupString
+          NewValue|contains:
             # Add more as you see fit
-            - cmd
-            - powershell
-            - rundll32
-            - mshta
-            - cscript
-            - wscript
-            - wsl
-            - \Users\Public\
-            - \Windows\TEMP\
-            - \Microsoft\Windows\Start Menu\Programs\Startup\
+              - cmd
+              - powershell
+              - rundll32
+              - mshta
+              - cscript
+              - wscript
+              - wsl
+              - \Users\Public\
+              - \Windows\TEMP\
+              - \Microsoft\Windows\Start Menu\Programs\Startup\
+        - ObjectValueName|startswith:
+              - CleanupString
+              - PreCleanupString
+          NewValue|contains:
+            # Add more as you see fit
+              - cmd
+              - powershell
+              - rundll32
+              - mshta
+              - cscript
+              - wscript
+              - wsl
+              - \Users\Public\
+              - \Windows\TEMP\
+              - \Microsoft\Windows\Start Menu\Programs\Startup\
     condition: registry_set and (root and 1 of selection_*)
 falsepositives:
     - Unknown

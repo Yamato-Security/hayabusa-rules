@@ -22,9 +22,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection: # Detect new COM servers in the user hive
-        ObjectName|contains: \CLSID\
-        ObjectName|endswith: \InprocServer32\(Default)
+        ObjectName|re: (?i)\\CLSID(?:\\|$)
+        ObjectName|endswith: \InprocServer32
+        ObjectValueName: ''
     filter_main_generic:
         NewValue|contains: # Exclude privileged directories and observed FPs
             - '%%systemroot%%\system32\'
@@ -88,10 +92,11 @@ detection:
         ProcessName|endswith: :\Windows\system32\SecurityHealthService.exe
         NewValue|contains: :\Windows\System32\SecurityHealth
     filter_main_inprocserver:
+        ObjectName|endswith: \InProcServer32
+        ObjectValueName: ''
         ProcessName|endswith:
             - :\Windows\System32\poqexec.exe
             - :\Windows\System32\regsvr32.exe
-        ObjectName|endswith: \InProcServer32\(Default)
     condition: registry_set and (selection and not 1 of filter_main_*)
 falsepositives:
     - Some installed utilities (i.e. OneDrive) may serve new COM objects at user-level

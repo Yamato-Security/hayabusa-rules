@@ -27,8 +27,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName: \REGISTRY\MACHINE\System\CurrentControlSet\Control\MiniNt\(Default)
+        ObjectName|re: (?i)^\\REGISTRY\\MACHINE\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\MiniNt$
+        ObjectValueName: ''
     condition: registry_set and selection
 falsepositives:
     - Highly Unlikely

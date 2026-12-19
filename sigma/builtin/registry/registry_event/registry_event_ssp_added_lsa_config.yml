@@ -25,8 +25,9 @@ detection:
         Channel: Security
     selection:
         ObjectName|endswith:
-            - \Control\Lsa\Security Packages
-            - \Control\Lsa\OSConfig\Security Packages
+            - \Control\Lsa
+            - \Control\Lsa\OSConfig
+        ObjectValueName: Security Packages
     filter_main_msiexec:
         ProcessName:
             - C:\Windows\system32\msiexec.exe

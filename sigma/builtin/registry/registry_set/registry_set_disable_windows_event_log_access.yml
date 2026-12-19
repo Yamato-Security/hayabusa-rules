@@ -26,14 +26,20 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_key_1:
-        ObjectName|contains: \SYSTEM\CurrentControlSet\Services\EventLog\
-        ObjectName|endswith: \CustomSD
+        ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\EventLog(?:\\|$)
+        ObjectValueName: CustomSD
     selection_key_2:
-        ObjectName|contains:
-            - \Policies\Microsoft\Windows\EventLog\
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels
-        ObjectName|endswith: \ChannelAccess
+        - ObjectName|re: (?i)\\Policies\\Microsoft\\Windows\\EventLog(?:\\|$)
+          ObjectValueName: ChannelAccess
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels
+          ObjectValueName: ChannelAccess
+        - ObjectName|endswith: \Microsoft\Windows\CurrentVersion\WINEVT
+          ObjectValueName|startswith: Channels
+          ObjectValueName: ChannelAccess
     selection_details:
         - NewValue|contains: D:(D;
         - NewValue|contains|all:

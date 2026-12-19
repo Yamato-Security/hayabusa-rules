@@ -22,27 +22,39 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_domains:
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Internet Settings
+        - ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Internet Settings
+        - ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion
+          ObjectValueName|startswith: Internet Settings
     filter_main_dword:
-        NewValue|startswith: DWORD
+        NewValueType: '%%1876'
     filter_main_null:
         NewValue: null
     filter_main_office:
         NewValue:
             - 'Cookie:'
             - 'Visited:'
-            - (Empty)
+            - ''
     filter_main_path:
-        ObjectName|contains:
-            - \Cache
-            - \ZoneMap
-            - \WpadDecision
+        - ObjectName|contains:
+              - \Cache
+              - \ZoneMap
+              - \WpadDecision
+        - ObjectValueName|startswith:
+              - Cache
+              - ZoneMap
+              - WpadDecision
     filter_main_binary:
-        NewValue: Binary Data
+        NewValueType: '%%1875'
     filter_optional_accepted_documents:
         # Spotted during Office installations
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Internet Settings\Accepted Documents
+        - ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Internet Settings\Accepted Documents
+        # Spotted during Office installations
+        - ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion\Internet Settings
+          ObjectValueName|startswith: Accepted Documents
     condition: registry_set and (selection_domains and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Unknown

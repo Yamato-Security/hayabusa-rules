@@ -20,9 +20,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \SOFTWARE\Policies\Microsoft\Windows\OOBE\DisablePrivacyExperience
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \SOFTWARE\Policies\Microsoft\Windows\OOBE
+        ObjectValueName: DisablePrivacyExperience
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Legitimate admin script

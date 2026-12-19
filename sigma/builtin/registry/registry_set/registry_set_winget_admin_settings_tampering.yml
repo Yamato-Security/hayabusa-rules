@@ -21,10 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
+        ObjectName|re: (?i)^\\REGISTRY\\A(?:\\|$)
+        ObjectName|endswith: \LocalState
+        ObjectValueName: admin_settings
         ProcessName|endswith: \winget.exe
-        ObjectName|startswith: \REGISTRY\A\
-        ObjectName|endswith: \LocalState\admin_settings
     condition: registry_set and selection
 falsepositives:
     - The event doesn't contain information about the type of change. False positives are expected with legitimate changes

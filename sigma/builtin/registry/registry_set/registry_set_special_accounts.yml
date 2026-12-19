@@ -25,9 +25,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList
-        NewValue: DWORD (0x00000000)
+        - ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts
+          ObjectValueName|startswith: UserList
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

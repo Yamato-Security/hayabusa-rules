@@ -25,8 +25,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \REGISTRY\MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\TelemetryController\
+        ObjectName|re: (?i)\\REGISTRY\\MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\TelemetryController(?:\\|$)
         NewValue|endswith:
             - .sh
             - .exe
@@ -45,6 +48,7 @@ detection:
 fields:
     - ObjectName
     - NewValue
+    - ObjectValueName
     - EventID
     - CommandLine
 falsepositives:

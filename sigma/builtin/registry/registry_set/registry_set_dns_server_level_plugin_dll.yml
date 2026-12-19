@@ -30,8 +30,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \services\DNS\Parameters\ServerLevelPluginDll
+        ObjectName|endswith: \services\DNS\Parameters
+        ObjectValueName: ServerLevelPluginDll
     condition: registry_set and selection
 falsepositives:
     - Unknown

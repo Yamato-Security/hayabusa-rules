@@ -33,12 +33,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith:
-            - \fDenyTSConnections
-            - \fSingleSessionPerUser
-            - \UserAuthentication
-        NewValue: DWORD (0x00000000)
+        ObjectValueName:
+            - fDenyTSConnections
+            - fSingleSessionPerUser
+            - UserAuthentication
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Some of the keys mentioned here could be modified by an administrator while setting group policy (it should be investigated either way)

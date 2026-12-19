@@ -20,18 +20,26 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_root:
         # The path can be for multiple languages
         # Example:  HKLM\System\CurrentControlSet\Control\ContentIndex\Language\English_UK
         #           HKLM\System\CurrentControlSet\Control\ContentIndex\Language\English_US
         #           HKLM\System\CurrentControlSet\Control\ContentIndex\Language\Neutral
-        ObjectName|contains: \SYSTEM\CurrentControlSet\Control\ContentIndex\Language\
+        ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\ContentIndex\\Language(?:\\|$)
     selection_values:
-        ObjectName|contains:
-            - \StemmerDLLPathOverride
-            - \WBDLLPathOverride
-            - \StemmerClass
-            - \WBreakerClass
+        - ObjectName|contains:
+              - \StemmerDLLPathOverride
+              - \WBDLLPathOverride
+              - \StemmerClass
+              - \WBreakerClass
+        - ObjectValueName|startswith:
+              - StemmerDLLPathOverride
+              - WBDLLPathOverride
+              - StemmerClass
+              - WBreakerClass
     condition: registry_set and (all of selection_*)
 falsepositives:
     - Unknown

@@ -25,8 +25,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains: \CurrentControlSet\Control\Session Manager\PendingFileRenameOperations
+        - ObjectName|re: (?i)\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\Session Manager\\PendingFileRenameOperations
+        - ObjectName|re: (?i)\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\Session Manager$
+          ObjectValueName|startswith: PendingFileRenameOperations
     selection_susp_paths:
         ProcessName|contains: \Users\Public\
     selection_susp_images:

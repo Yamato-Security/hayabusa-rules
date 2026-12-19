@@ -25,14 +25,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\InstalledSDB\
-            - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Custom\
+        ObjectName|re:
+            - (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\InstalledSDB(?:\\|$)
+            - (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Custom(?:\\|$)
     filter_main_empty_string:
         NewValue: ''
     filter_main_empty_value:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_null:
         NewValue: null
     condition: registry_set and (selection and not 1 of filter_main_*)

@@ -21,13 +21,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Software\Microsoft\Office\Outlook\Addins\
-            - \Software\Microsoft\Office\Word\Addins\
-            - \Software\Microsoft\Office\Excel\Addins\
-            - \Software\Microsoft\Office\Powerpoint\Addins\
-            - \Software\Microsoft\VSTO\Security\Inclusion\
+        ObjectName|re:
+            - (?i)\\Software\\Microsoft\\Office\\Outlook\\Addins(?:\\|$)
+            - (?i)\\Software\\Microsoft\\Office\\Word\\Addins(?:\\|$)
+            - (?i)\\Software\\Microsoft\\Office\\Excel\\Addins(?:\\|$)
+            - (?i)\\Software\\Microsoft\\Office\\Powerpoint\\Addins(?:\\|$)
+            - (?i)\\Software\\Microsoft\\VSTO\\Security\\Inclusion(?:\\|$)
     filter_main_system:
         ProcessName:
             - C:\Windows\System32\msiexec.exe
@@ -65,15 +68,15 @@ detection:
             - C:\Program Files (x86)\Microsoft Shared\VSTO\
         ProcessName|endswith: \VSTOInstaller.exe
     filter_optional_avg:
+        ObjectName|re: (?i)\\Microsoft\\Office\\Outlook\\Addins\\Antivirus\.AsOutExt(?:\\|$)
         ProcessName:
             - C:\Program Files\AVG\Antivirus\RegSvr.exe
             - C:\Program Files (x86)\AVG\Antivirus\RegSvr.exe
-        ObjectName|contains: \Microsoft\Office\Outlook\Addins\Antivirus.AsOutExt\
     filter_optional_avast:
+        ObjectName|re: (?i)\\Microsoft\\Office\\Outlook\\Addins\\Avast\.AsOutExt(?:\\|$)
         ProcessName:
             - C:\Program Files\Avast Software\Avast\RegSvr.exe
             - C:\Program Files (x86)\Avast Software\Avast\RegSvr.exe
-        ObjectName|contains: \Microsoft\Office\Outlook\Addins\Avast.AsOutExt\
     condition: registry_set and (selection and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Legitimate Addin Installation

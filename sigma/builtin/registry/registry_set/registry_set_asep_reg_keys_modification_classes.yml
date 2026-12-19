@@ -29,35 +29,67 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_classes_base:
-        ObjectName|contains: \Software\Classes
+        - ObjectName|contains: \Software\Classes
+        - ObjectName|endswith: \Software
+          ObjectValueName|startswith: Classes
     selection_classes_target:
-        ObjectName|contains:
-            - \Folder\ShellEx\ExtShellFolderViews
-            - \Folder\ShellEx\DragDropHandlers
-            - \Folder\Shellex\ColumnHandlers
-            - \Filter
-            - \Exefile\Shell\Open\Command\(Default)
-            - \Directory\Shellex\DragDropHandlers
-            - \Directory\Shellex\CopyHookHandlers
-            - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}\Instance
-            - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}\Instance
-            - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}\Instance
-            - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}\Instance
-            - \Classes\AllFileSystemObjects\ShellEx\DragDropHandlers
-            - \.exe
-            - \.cmd
-            - \ShellEx\PropertySheetHandlers
-            - \ShellEx\ContextMenuHandlers
+        - ObjectName|contains:
+              - \Folder\ShellEx\ExtShellFolderViews
+              - \Folder\ShellEx\DragDropHandlers
+              - \Folder\Shellex\ColumnHandlers
+              - \Filter
+              - \Exefile\Shell\Open\Command\(Default)
+              - \Directory\Shellex\DragDropHandlers
+              - \Directory\Shellex\CopyHookHandlers
+              - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}\Instance
+              - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}\Instance
+              - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}\Instance
+              - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}\Instance
+              - \Classes\AllFileSystemObjects\ShellEx\DragDropHandlers
+              - \.exe
+              - \.cmd
+              - \ShellEx\PropertySheetHandlers
+              - \ShellEx\ContextMenuHandlers
+        - ObjectName|endswith: \Folder\ShellEx
+          ObjectValueName|startswith: ExtShellFolderViews
+        - ObjectName|endswith:
+              - \Folder\ShellEx
+              - \Directory\Shellex
+              - \Classes\AllFileSystemObjects\ShellEx
+          ObjectValueName|startswith: DragDropHandlers
+        - ObjectName|endswith: \Folder\Shellex
+          ObjectValueName|startswith: ColumnHandlers
+        - ObjectValueName|startswith:
+              - Filter
+              - .exe
+              - .cmd
+        - ObjectName|endswith: \Exefile\Shell\Open\Command
+          ObjectValueName: ''
+        - ObjectName|endswith: \Directory\Shellex
+          ObjectValueName|startswith: CopyHookHandlers
+        - ObjectName|endswith:
+              - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}
+              - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}
+              - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}
+              - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}
+          ObjectValueName|startswith: Instance
+        - ObjectName|endswith: \ShellEx
+          ObjectValueName|startswith:
+              - PropertySheetHandlers
+              - ContextMenuHandlers
     filter_main_drivers:
         ProcessName: C:\Windows\System32\drvinst.exe
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_null:
         NewValue: null
     filter_main_svchost:
+        ObjectName|re: (?i)\\lnkfile\\shellex\\ContextMenuHandlers(?:\\|$)
         ProcessName: C:\Windows\System32\svchost.exe
-        ObjectName|contains: \lnkfile\shellex\ContextMenuHandlers\
     filter_optional_msoffice:
         NewValue: '{807583E5-5146-11D5-A672-00B0D022E945}'
     condition: registry_set and (all of selection_* and not 1 of filter_main_* and not 1 of filter_optional_*)

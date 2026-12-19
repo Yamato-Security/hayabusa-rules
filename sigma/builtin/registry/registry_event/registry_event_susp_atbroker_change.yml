@@ -25,16 +25,27 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains:
-            - Software\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs
-            - Software\Microsoft\Windows NT\CurrentVersion\Accessibility\Configuration
+        - ObjectName|contains:
+              - Software\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs
+              - Software\Microsoft\Windows NT\CurrentVersion\Accessibility\Configuration
+        - ObjectName|endswith: Software\Microsoft\Windows NT\CurrentVersion\Accessibility
+          ObjectValueName|startswith:
+              - ATs
+              - Configuration
     filter_atbroker:
-        ProcessName: C:\Windows\system32\atbroker.exe
-        ObjectName|contains: \Microsoft\Windows NT\CurrentVersion\Accessibility\Configuration
-        NewValue: (Empty)
+        - ObjectName|contains: \Microsoft\Windows NT\CurrentVersion\Accessibility\Configuration
+          NewValue: ''
+          ProcessName: C:\Windows\system32\atbroker.exe
+        - ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Accessibility
+          ObjectValueName|startswith: Configuration
+          NewValue: ''
+          ProcessName: C:\Windows\system32\atbroker.exe
     filter_uninstallers:
-        ProcessName|startswith: C:\Windows\Installer\MSI
-        ObjectName|contains: Software\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs
+        - ObjectName|contains: Software\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs
+          ProcessName|startswith: C:\Windows\Installer\MSI
+        - ObjectName|endswith: Software\Microsoft\Windows NT\CurrentVersion\Accessibility
+          ObjectValueName|startswith: ATs
+          ProcessName|startswith: C:\Windows\Installer\MSI
     condition: registry_event and (selection and not 1 of filter_*)
 falsepositives:
     - Creation of non-default, legitimate at usage

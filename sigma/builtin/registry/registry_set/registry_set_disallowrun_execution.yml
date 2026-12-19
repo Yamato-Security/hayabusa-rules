@@ -21,9 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\DisallowRun
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: Software\Microsoft\Windows\CurrentVersion\Policies\Explorer
+        ObjectValueName: DisallowRun
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

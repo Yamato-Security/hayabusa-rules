@@ -20,9 +20,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Windows Defender\Features\TamperProtection
-        NewValue: DWORD (0x00000000)
+        - ObjectName|contains: \Microsoft\Windows Defender\Features\TamperProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Microsoft\Windows Defender\Features
+          ObjectValueName|startswith: TamperProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
     filter_msmpeng_client: # only disabled temporarily during updates
         ProcessName|startswith: C:\ProgramData\Microsoft\Windows Defender\Platform\
         ProcessName|endswith: \MsMpEng.exe

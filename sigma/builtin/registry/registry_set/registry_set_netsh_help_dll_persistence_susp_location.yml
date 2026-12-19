@@ -26,8 +26,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_target:
-        ObjectName|contains: \SOFTWARE\Microsoft\NetSh
+        - ObjectName|contains: \SOFTWARE\Microsoft\NetSh
+        - ObjectName|endswith: \SOFTWARE\Microsoft
+          ObjectValueName|startswith: NetSh
     selection_folders_1:
         NewValue|contains:
             - :\Perflogs\

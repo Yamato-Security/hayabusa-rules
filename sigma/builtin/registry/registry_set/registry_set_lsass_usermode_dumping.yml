@@ -22,11 +22,21 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\DumpType
-            - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\lsass.exe\DumpType
-        NewValue: DWORD (0x00000002)
+        - ObjectName|contains:
+              - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\DumpType
+              - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\lsass.exe\DumpType
+          NewValueType: '%%1876'
+          NewValue: '2'
+        - ObjectName|endswith:
+              - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps
+              - \SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\lsass.exe
+          ObjectValueName|startswith: DumpType
+          NewValueType: '%%1876'
+          NewValue: '2'
     condition: registry_set and selection
 falsepositives:
     - Legitimate application that needs to do a full dump of their process

@@ -21,11 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\ODBC\ODBCINST.INI\
-        ObjectName|endswith:
-            - \Driver
-            - \Setup
+        ObjectName|re: (?i)\\SOFTWARE\\ODBC\\ODBCINST\.INI(?:\\|$)
+        ObjectValueName:
+            - Driver
+            - Setup
         NewValue|contains:
             - :\PerfLogs\
             - :\ProgramData\

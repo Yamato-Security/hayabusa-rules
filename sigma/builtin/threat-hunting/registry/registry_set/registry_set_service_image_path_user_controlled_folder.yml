@@ -28,28 +28,48 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - ControlSet
-            - \Services\
-        ObjectName|endswith: \ImagePath
-        NewValue|contains:
-            - :\ProgramData\
-            - \AppData\Local\
-            - \AppData\Roaming\
+        - ObjectName|contains: ControlSet
+          ObjectName|re: (?i)\\Services(?:\\|$)
+          ObjectValueName: ImagePath
+          NewValue|contains:
+              - :\ProgramData\
+              - \AppData\Local\
+              - \AppData\Roaming\
+        - ObjectValueName|contains: ControlSet
+          ObjectName|re: (?i)\\Services(?:\\|$)
+          ObjectValueName: ImagePath
+          NewValue|contains:
+              - :\ProgramData\
+              - \AppData\Local\
+              - \AppData\Roaming\
     filter_optional_zoom:
-        ObjectName|contains: \Services\ZoomCptService
-        NewValue|contains: C:\Program Files\Common Files\Zoom\Support\CptService.exe
+        - ObjectName|contains: \Services\ZoomCptService
+          NewValue|contains: C:\Program Files\Common Files\Zoom\Support\CptService.exe
+        - ObjectName|endswith: \Services
+          ObjectValueName|startswith: ZoomCptService
+          NewValue|contains: C:\Program Files\Common Files\Zoom\Support\CptService.exe
     filter_optional_mbami:
-        ObjectName|contains: \Services\MBAMInstallerService
-        NewValue|contains|all:
-            - C:\Users\
-            - AppData\Local\Temp\MBAMInstallerService.exe
+        - ObjectName|contains: \Services\MBAMInstallerService
+          NewValue|contains|all:
+              - C:\Users\
+              - AppData\Local\Temp\MBAMInstallerService.exe
+        - ObjectName|endswith: \Services
+          ObjectValueName|startswith: MBAMInstallerService
+          NewValue|contains|all:
+              - C:\Users\
+              - AppData\Local\Temp\MBAMInstallerService.exe
     filter_main_windefend:
-        ObjectName|contains:
-            - \Services\WinDefend\
-            - \Services\MpKs
-        NewValue|contains: C:\ProgramData\Microsoft\Windows Defender\
+        - ObjectName|re: (?i)\\Services\\WinDefend(?:\\|$)
+          NewValue|contains: C:\ProgramData\Microsoft\Windows Defender\
+        - ObjectName|contains: \Services\MpKs
+          NewValue|contains: C:\ProgramData\Microsoft\Windows Defender\
+        - ObjectName|endswith: \Services
+          ObjectValueName|startswith: MpKs
+          NewValue|contains: C:\ProgramData\Microsoft\Windows Defender\
     condition: registry_set and (selection and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Unknown

@@ -21,8 +21,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: InprocServer32\(Default)
+        ObjectName|endswith: InprocServer32
+        ObjectValueName: ''
         NewValue: C:\WINDOWS\system32\scrobj.dll
     condition: registry_set and selection
 falsepositives:

@@ -21,10 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\
-        ObjectName|endswith: \Enabled
-        NewValue: DWORD (0x00000000)
+        ObjectName|re: (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels(?:\\|$)
+        ObjectValueName: Enabled
+        NewValueType: '%%1876'
+        NewValue: '0'
     filter_main_wevutil:
         ProcessName: C:\Windows\system32\wevtutil.exe
     filter_main_drvinst:
@@ -36,16 +40,23 @@ detection:
         ProcessName|startswith: C:\Windows\winsxs\
         ProcessName|endswith: \TiWorker.exe
     filter_main_svchost:
-        ProcessName: C:\Windows\System32\svchost.exe
-        ObjectName|contains:
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-FileInfoMinifilter
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-ASN1\
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Kernel-AppCompat\
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Runtime\Error\
-            - \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-CAPI2/Operational\
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-FileInfoMinifilter
+          ProcessName: C:\Windows\System32\svchost.exe
+        - ObjectName|endswith: \Microsoft\Windows\CurrentVersion\WINEVT\Channels
+          ObjectValueName|startswith: Microsoft-Windows-FileInfoMinifilter
+          ProcessName: C:\Windows\System32\svchost.exe
+        - ObjectName|re:
+              - (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft\-Windows\-ASN1(?:\\|$)
+              - (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft\-Windows\-Kernel\-AppCompat(?:\\|$)
+              - (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft\-Windows\-Runtime\\Error(?:\\|$)
+              - (?i)\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft\-Windows\-CAPI2/Operational(?:\\|$)
+          ProcessName: C:\Windows\System32\svchost.exe
     filter_main_trusted_installer:
-        ProcessName: C:\Windows\servicing\TrustedInstaller.exe
-        ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Compat-Appraiser
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Compat-Appraiser
+          ProcessName: C:\Windows\servicing\TrustedInstaller.exe
+        - ObjectName|endswith: \Microsoft\Windows\CurrentVersion\WINEVT\Channels
+          ObjectValueName|startswith: Microsoft-Windows-Compat-Appraiser
+          ProcessName: C:\Windows\servicing\TrustedInstaller.exe
     filter_optional_empty: # This filter is related to aurora. Should be removed when fix is deployed. # TODO: Remove later
         ProcessName: ''
     filter_optional_null: # This filter is related to aurora. Should be removed when fix is deployed. # TODO: Remove later

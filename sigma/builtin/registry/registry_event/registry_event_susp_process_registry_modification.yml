@@ -38,19 +38,25 @@ detection:
             - \wscript.exe
             - \cscript.exe
     filter_main_binary_data:
-        NewValue: Binary Data
+        NewValueType: '%%1875'
     filter_main_null:
         NewValue: null
     filter_main_wscript_legit_1:
-        ProcessName|endswith: \wscript.exe
-        ObjectName|contains:
-            - SOFTWARE\Microsoft\Windows NT\CurrentVersion\Notifications\Data\
-            - \Services\bam\State\UserSettings\S-1-
-            - Software\Microsoft\Windows Script\Settings\Telemetry\wscript.exe\
-            - Software\Microsoft\Windows\CurrentVersion\Internet Settings\
+        - ObjectName|re:
+              - (?i)SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Notifications\\Data(?:\\|$)
+              - (?i)Software\\Microsoft\\Windows Script\\Settings\\Telemetry\\wscript\.exe(?:\\|$)
+              - (?i)Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings(?:\\|$)
+          ProcessName|endswith: \wscript.exe
+        - ObjectName|contains: \Services\bam\State\UserSettings\S-1-
+          ProcessName|endswith: \wscript.exe
+        - ObjectName|endswith: \Services\bam\State\UserSettings
+          ObjectValueName|startswith: S-1-
+          ProcessName|endswith: \wscript.exe
     filter_main_wscript_legit_2:
-        ProcessName|endswith: \wscript.exe
-        ObjectName|contains: \wscript.exe
+        - ObjectName|contains: \wscript.exe
+          ProcessName|endswith: \wscript.exe
+        - ObjectValueName|startswith: wscript.exe
+          ProcessName|endswith: \wscript.exe
     condition: registry_event and (selection and not 1 of filter_main_*)
 falsepositives:
     - Some legitimate admin or install scripts may use these processes for registry modifications.

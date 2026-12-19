@@ -23,15 +23,24 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \System\CurrentControlSet\Services\
-            - \NetworkProvider
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services(?:\\|$)
+          ObjectName|contains: \NetworkProvider
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services(?:\\|$)
+          ObjectValueName|startswith: NetworkProvider
     filter:
-        ObjectName|contains:
-            - \System\CurrentControlSet\Services\WebClient\NetworkProvider
-            - \System\CurrentControlSet\Services\LanmanWorkstation\NetworkProvider
-            - \System\CurrentControlSet\Services\RDPNP\NetworkProvider
+        - ObjectName|re:
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\WebClient\\NetworkProvider
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\LanmanWorkstation\\NetworkProvider
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\RDPNP\\NetworkProvider
+        - ObjectName|re:
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\WebClient$
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\LanmanWorkstation$
+              - (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\RDPNP$
+          ObjectValueName|startswith: NetworkProvider
     filter_valid_procs:
         ProcessName: C:\Windows\System32\poqexec.exe
     condition: registry_set and (selection and not 1 of filter*)

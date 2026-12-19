@@ -24,10 +24,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_registry:
-        ObjectName|contains|all:
-            - \Control\Keyboard Layouts\
-            - Ime File
+        - ObjectName|re: (?i)\\Control\\Keyboard Layouts(?:\\|$)
+          ObjectName|contains: Ime File
+        - ObjectName|re: (?i)\\Control\\Keyboard Layouts(?:\\|$)
+          ObjectValueName|contains: Ime File
     selection_folders_1:
         NewValue|contains:
             - :\Perflogs\

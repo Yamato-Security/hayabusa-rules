@@ -22,11 +22,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith:
-            - \Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowSuperHidden
-            - \Microsoft\Windows\CurrentVersion\Explorer\Advanced\Hidden
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ObjectValueName:
+            - ShowSuperHidden
+            - Hidden
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

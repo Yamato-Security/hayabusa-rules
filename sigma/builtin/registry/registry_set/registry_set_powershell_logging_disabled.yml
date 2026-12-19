@@ -23,18 +23,41 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Microsoft\Windows\PowerShell\
-            - \Microsoft\PowerShellCore\
-        ObjectName|endswith:
-            - \ModuleLogging\EnableModuleLogging
-            - \ScriptBlockLogging\EnableScriptBlockLogging
-            - \ScriptBlockLogging\EnableScriptBlockInvocationLogging
-            - \Transcription\EnableTranscripting
-            - \Transcription\EnableInvocationHeader
-            - \EnableScripts
-        NewValue: DWORD (0x00000000)
+        - ObjectName|re:
+              - (?i)\\Microsoft\\Windows\\PowerShell(?:\\|$)
+              - (?i)\\Microsoft\\PowerShellCore(?:\\|$)
+          ObjectName|endswith: \ModuleLogging
+          ObjectValueName: EnableModuleLogging
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|re:
+              - (?i)\\Microsoft\\Windows\\PowerShell(?:\\|$)
+              - (?i)\\Microsoft\\PowerShellCore(?:\\|$)
+          ObjectName|endswith: \ScriptBlockLogging
+          ObjectValueName:
+              - EnableScriptBlockLogging
+              - EnableScriptBlockInvocationLogging
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|re:
+              - (?i)\\Microsoft\\Windows\\PowerShell(?:\\|$)
+              - (?i)\\Microsoft\\PowerShellCore(?:\\|$)
+          ObjectName|endswith: \Transcription
+          ObjectValueName:
+              - EnableTranscripting
+              - EnableInvocationHeader
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|re:
+              - (?i)\\Microsoft\\Windows\\PowerShell(?:\\|$)
+              - (?i)\\Microsoft\\PowerShellCore(?:\\|$)
+          ObjectValueName: EnableScripts
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

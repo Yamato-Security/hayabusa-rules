@@ -26,17 +26,21 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains|all:
-            - Software\Microsoft\Office\
-            - \Outlook\Today\
+        ObjectName|all|re:
+            - (?i)Software\\Microsoft\\Office(?:\\|$)
+            - (?i)\\Outlook\\Today(?:\\|$)
     selection_value_stamp:
-        ObjectName|endswith: \Stamp
-        NewValue: DWORD (0x00000001)
+        ObjectValueName: Stamp
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_value_url:
-        ObjectName|endswith:
-            - \URL
-            - \UserDefinedUrl
+        ObjectValueName:
+            - URL
+            - UserDefinedUrl
     filter_main_office:
         ProcessName|startswith:
             - C:\Program Files\Common Files\Microsoft Shared\ClickToRun\

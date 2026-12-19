@@ -23,7 +23,8 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|endswith: \Control Panel\Desktop\SCRNSAVE.EXE
+        ObjectName|endswith: \Control Panel\Desktop
+        ObjectValueName: SCRNSAVE.EXE
     filter:
         ProcessName|endswith:
             - \rundll32.exe

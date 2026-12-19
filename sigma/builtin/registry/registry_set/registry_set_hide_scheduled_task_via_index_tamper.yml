@@ -26,11 +26,18 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\
-            - Index
-        NewValue: DWORD (0x00000000)
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree(?:\\|$)
+          ObjectName|contains: Index
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree(?:\\|$)
+          ObjectValueName|contains: Index
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unlikely

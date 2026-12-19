@@ -20,9 +20,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SYSTEM\CurrentControlSet\Services\EventLog\
-        ObjectName|endswith: \File
+        ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\EventLog(?:\\|$)
+        ObjectValueName: File
     filter:
         NewValue|contains: \System32\Winevt\Logs\
     condition: registry_set and (selection and not filter)

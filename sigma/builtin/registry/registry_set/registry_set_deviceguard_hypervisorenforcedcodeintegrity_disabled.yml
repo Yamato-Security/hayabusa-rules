@@ -24,12 +24,20 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith:
-            - \Control\DeviceGuard\HypervisorEnforcedCodeIntegrity
-            - \Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity\Enabled
-            - \Microsoft\Windows\DeviceGuard\HypervisorEnforcedCodeIntegrity
-        NewValue: DWORD (0x00000000)
+        - ObjectName|endswith:
+              - \Control\DeviceGuard
+              - \Microsoft\Windows\DeviceGuard
+          ObjectValueName: HypervisorEnforcedCodeIntegrity
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity
+          ObjectValueName: Enabled
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Legitimate system administration tasks that require disabling HVCI for troubleshooting purposes when certain drivers or applications are incompatible with it.

@@ -27,9 +27,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\NetSh
-        NewValue|contains: .dll
+        - ObjectName|contains: \SOFTWARE\Microsoft\NetSh
+          NewValue|contains: .dll
+        - ObjectName|endswith: \SOFTWARE\Microsoft
+          ObjectValueName|startswith: NetSh
+          NewValue|contains: .dll
     filter_main_poqexec:
         ProcessName: C:\Windows\System32\poqexec.exe
         NewValue:

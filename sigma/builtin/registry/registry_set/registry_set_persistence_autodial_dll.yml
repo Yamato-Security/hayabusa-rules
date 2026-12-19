@@ -20,8 +20,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Services\WinSock2\Parameters\AutodialDLL
+        - ObjectName|contains: \Services\WinSock2\Parameters\AutodialDLL
+        - ObjectName|endswith: \Services\WinSock2\Parameters
+          ObjectValueName|startswith: AutodialDLL
     filter_main_default_value:
         NewValue:
             - '%%SystemRoot%%\System32\rasadhlp.dll'

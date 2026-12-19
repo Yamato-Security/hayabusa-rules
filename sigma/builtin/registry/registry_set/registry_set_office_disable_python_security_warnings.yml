@@ -23,10 +23,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Office\
-        ObjectName|endswith: \Excel\Security\PythonFunctionWarnings
-        NewValue: DWORD (0x00000001)
+        ObjectName|re: (?i)\\Microsoft\\Office(?:\\|$)
+        ObjectName|endswith: \Excel\Security
+        ObjectValueName: PythonFunctionWarnings
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

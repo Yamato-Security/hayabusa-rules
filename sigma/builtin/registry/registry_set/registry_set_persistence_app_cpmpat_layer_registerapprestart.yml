@@ -23,8 +23,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers\
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers(?:\\|$)
         NewValue|contains: REGISTERAPPRESTART
     condition: registry_set and selection
 falsepositives:

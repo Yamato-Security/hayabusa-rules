@@ -53,39 +53,53 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_ts_shadow:
-        ObjectName|contains:
-            - \Control\Terminal Server\
-            - \Windows NT\Terminal Services\
-        ObjectName|endswith: \Shadow
+        ObjectName|re:
+            - (?i)\\Control\\Terminal Server(?:\\|$)
+            - (?i)\\Windows NT\\Terminal Services(?:\\|$)
+        ObjectValueName: Shadow
+        NewValueType: '%%1876'
         NewValue:
-            - DWORD (0x00000001)   # Full Control with user’s permission
-            - DWORD (0x00000002)   # Full Control without user’s permission
-            - DWORD (0x00000003)   # View Session with user’s permission
-            - DWORD (0x00000004)   # View Session without user’s permission
+            - '1'
+            - '2'
+            - '3'
+            - '4'
     selection_ts_key:
-        ObjectName|contains:
-            - \Control\Terminal Server\
-            - \Windows NT\Terminal Services\
-        ObjectName|endswith:
-            - \DisableRemoteDesktopAntiAlias
-            - \DisableSecuritySettings
-            - \fAllowUnsolicited
-            - \fAllowUnsolicitedFullControl
-        NewValue: DWORD (0x00000001)
+        ObjectName|re:
+            - (?i)\\Control\\Terminal Server(?:\\|$)
+            - (?i)\\Windows NT\\Terminal Services(?:\\|$)
+        ObjectValueName:
+            - DisableRemoteDesktopAntiAlias
+            - DisableSecuritySettings
+            - fAllowUnsolicited
+            - fAllowUnsolicitedFullControl
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_ts_tamper_only:
-        # Any changes to these keys should be suspicious and looked at
         - ObjectName|contains:
               - \Control\Terminal Server\InitialProgram
               - \Control\Terminal Server\WinStations\RDP-Tcp\InitialProgram
               - \Terminal Server\WinStations\RDP-Tcp\SecurityLayer
               - \Windows NT\Terminal Services\InitialProgram
-        - ObjectName|endswith: \services\TermService\Parameters\ServiceDll
+        - ObjectName|endswith:
+              - \Control\Terminal Server
+              - \Control\Terminal Server\WinStations\RDP-Tcp
+              - \Windows NT\Terminal Services
+          ObjectValueName|startswith: InitialProgram
+        - ObjectName|endswith: \Terminal Server\WinStations\RDP-Tcp
+          ObjectValueName|startswith: SecurityLayer
+        - ObjectName|endswith: \services\TermService\Parameters
+          ObjectValueName: ServiceDll
     filter_main_securitylayer_tls:
-        ObjectName|endswith: \SecurityLayer
-        NewValue: DWORD (0x00000002)
+        ObjectValueName: SecurityLayer
+        NewValueType: '%%1876'
+        NewValue: '2'
     filter_main_termsrv_dll:
-        ObjectName|endswith: \services\TermService\Parameters\ServiceDll
+        ObjectName|endswith: \services\TermService\Parameters
+        ObjectValueName: ServiceDll
         NewValue:
             - '%%SystemRoot%%\System32\termsrv.dll'
             - '%%SystemRoot%%\SysWOW64\termsrv.dll'
@@ -98,20 +112,29 @@ detection:
             - C:\Windows\System32\termsrv.dll
             - C:\Windows\SysWOW64\termsrv.dll
     filter_main_initialprog_empty:
-        ObjectName|contains:
-            - \Control\Terminal Server\InitialProgram
-            - \Control\Terminal Server\WinStations\RDP-Tcp\InitialProgram
-            - \Windows NT\Terminal Services\InitialProgram
-        NewValue:
-            - (Empty)
-            - ''
+        - ObjectName|contains:
+              - \Control\Terminal Server\InitialProgram
+              - \Control\Terminal Server\InitialProgram
+              - \Control\Terminal Server\WinStations\RDP-Tcp\InitialProgram
+              - \Control\Terminal Server\WinStations\RDP-Tcp\InitialProgram
+              - \Windows NT\Terminal Services\InitialProgram
+              - \Windows NT\Terminal Services\InitialProgram
+          NewValue: ''
+        - ObjectName|endswith:
+              - \Control\Terminal Server
+              - \Control\Terminal Server\WinStations\RDP-Tcp
+              - \Windows NT\Terminal Services
+          ObjectValueName|startswith: InitialProgram
+          NewValue:
+              - ''
+              - ''
     filter_optional_container_worker:
+        ObjectName|re: (?i)\\Windows\\Containers\\Layers(?:\\|$)
         ProcessName|startswith:
             - C:\Windows\System32\
             - C:\Windows\SysWOW64\
             - C:\Windows\WinSxS\
         ProcessName|endswith: \containerworker.exe
-        ObjectName|contains: \Windows\Containers\Layers\
     condition: registry_set and (1 of selection_ts_* and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Some of the keys mentioned here could be modified by an administrator while setting group policy (it should be investigated either way)

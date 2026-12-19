@@ -20,16 +20,23 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_word:
-        ObjectName|endswith: \Word\Security\AllowDDE
+        ObjectName|endswith: \Word\Security
+        ObjectValueName: AllowDDE
+        NewValueType: '%%1876'
         NewValue:
-            - DWORD (0x00000001)
-            - DWORD (0x00000002)
+            - '1'
+            - '2'
     selection_excel:
-        ObjectName|endswith:
-            - \Excel\Security\DisableDDEServerLaunch
-            - \Excel\Security\DisableDDEServerLookup
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \Excel\Security
+        ObjectValueName:
+            - DisableDDEServerLaunch
+            - DisableDDEServerLookup
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and (1 of selection_*)
 falsepositives:
     - Unknown

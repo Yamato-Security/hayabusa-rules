@@ -30,8 +30,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Lxss\MSI\InstallLocation
+        - ObjectName|contains: \Lxss\MSI\InstallLocation
+        - ObjectName|endswith: \Lxss\MSI
+          ObjectValueName|startswith: InstallLocation
     filter_main_legitimate_binary:
         - NewValue:
               - C:\Program Files\WSL

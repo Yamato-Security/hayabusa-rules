@@ -28,14 +28,18 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Office\
-        ObjectName|endswith:
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Office(?:\\|$)
+        ObjectValueName|endswith:
             - VBAWarnings
             - DisableInternetFilesInPV
             - DisableUnsafeLocationsInPV
             - DisableAttachementsInPV
-        NewValue: DWORD (0x00000001)
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

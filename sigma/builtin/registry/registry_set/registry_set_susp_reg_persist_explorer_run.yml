@@ -21,8 +21,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Microsoft\Windows\CurrentVersion\Policies\Explorer\Run
+        ObjectName|endswith: \Microsoft\Windows\CurrentVersion\Policies\Explorer
+        ObjectValueName: Run
         NewValue|contains:
             - :\$Recycle.bin\
             - :\ProgramData\

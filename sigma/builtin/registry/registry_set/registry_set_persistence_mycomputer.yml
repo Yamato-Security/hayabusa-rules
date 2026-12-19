@@ -19,9 +19,18 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Windows\CurrentVersion\Explorer\MyComputer
-        ObjectName|endswith: path\(Default)
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\Explorer\MyComputer
+          ObjectName|endswith: path
+          ObjectValueName: ''
+        - ObjectName|endswith|all:
+              - \Microsoft\Windows\CurrentVersion\Explorer
+              - path
+          ObjectValueName|startswith: MyComputer
+          ObjectValueName: ''
     filter_main_default:
         NewValue|startswith:
             - '%%SystemRoot%%\'
@@ -30,19 +39,22 @@ detection:
             - '%Windir%\'
             - C:\Windows\
     filter_main_path_backup:
-        ObjectName|endswith: \MyComputer\BackupPath\(Default)
+        ObjectName|endswith: \MyComputer\BackupPath
+        ObjectValueName: ''
         NewValue|endswith:
             - \System32\sdclt.exe
             - \SysWOW64\sdclt.exe
     filter_main_path_cleanup:
-        ObjectName|endswith: \MyComputer\cleanuppath\(Default)
+        ObjectName|endswith: \MyComputer\cleanuppath
+        ObjectValueName: ''
         NewValue|endswith:
             - \System32\cleanmgr.exe /D %c
             - \SysWOW64\cleanmgr.exe /D %c
             - \System32\cleanmgr.exe /D %%c
             - \SysWOW64\cleanmgr.exe /D %%c
     filter_main_path_defrag:
-        ObjectName|endswith: \MyComputer\DefragPath\(Default)
+        ObjectName|endswith: \MyComputer\DefragPath
+        ObjectValueName: ''
         NewValue|endswith:
             - \System32\dfrgui.exe
             - \SysWOW64\dfrgui.exe

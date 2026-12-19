@@ -22,7 +22,8 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|endswith: Software\Microsoft\Windows\CurrentVersion\Run\Backup Mgr
+        ObjectName|endswith: Software\Microsoft\Windows\CurrentVersion\Run
+        ObjectValueName: Backup Mgr
     condition: registry_event and selection
 falsepositives:
     - Unknown

@@ -25,10 +25,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Services\SharedAccess\Parameters\FirewallPolicy\
-        ObjectName|endswith: \DoNotAllowExceptions
-        NewValue: DWORD (0x00000000)
+        ObjectName|re: (?i)\\Services\\SharedAccess\\Parameters\\FirewallPolicy(?:\\|$)
+        ObjectValueName: DoNotAllowExceptions
+        NewValueType: '%%1876'
+        NewValue: '0'
     filter_main_svchost:
         ProcessName:
             - C:\Windows\System32\svchost.exe

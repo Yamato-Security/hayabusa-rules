@@ -21,13 +21,25 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \SOFTWARE\
-            - \Microsoft\Office\
-            - \Common\Security
-        ObjectName|endswith: \MacroRuntimeScanScope
-        NewValue: DWORD (0x00000000)
+        - ObjectName|all|re:
+              - (?i)\\SOFTWARE(?:\\|$)
+              - (?i)\\Microsoft\\Office(?:\\|$)
+          ObjectName|contains: \Common\Security
+          ObjectValueName: MacroRuntimeScanScope
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|all|re:
+              - (?i)\\SOFTWARE(?:\\|$)
+              - (?i)\\Microsoft\\Office(?:\\|$)
+          ObjectName|endswith: \Common
+          ObjectValueName|startswith: Security
+          ObjectValueName: MacroRuntimeScanScope
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

@@ -22,9 +22,10 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains|all:
-            - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\
-            - Windows TeamCity Settings User Interface
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree(?:\\|$)
+          ObjectName|contains: Windows TeamCity Settings User Interface
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree(?:\\|$)
+          ObjectValueName|contains: Windows TeamCity Settings User Interface
     condition: registry_event and selection
 falsepositives:
     - Unknown

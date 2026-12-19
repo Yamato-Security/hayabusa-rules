@@ -20,11 +20,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         ObjectName|endswith:
-            - \SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\EnableFirewall
-            - \SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\EnableFirewall
-        NewValue: DWORD (0x00000000)
+            - \SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile
+            - \SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
+        ObjectValueName: EnableFirewall
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

@@ -26,31 +26,100 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths
-        ObjectName|endswith:
-            - (Default)
-            - Path
-        NewValue|contains:
+        - ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths
+          ObjectValueName: ''
+          NewValue|contains:
             # Add more suspicious paths or binaries as you see fit.
-            - \Users\Public
-            - \AppData\Local\Temp\
-            - \Windows\Temp\
-            - \Desktop\
-            - \Downloads\
-            - '%temp%'
-            - '%tmp%'
-            - iex
-            - Invoke-
-            - rundll32
-            - regsvr32
-            - mshta
-            - cscript
-            - wscript
-            - .bat
-            - .hta
-            - .dll
-            - .ps1
+              - \Users\Public
+              - \AppData\Local\Temp\
+              - \Windows\Temp\
+              - \Desktop\
+              - \Downloads\
+              - '%temp%'
+              - '%tmp%'
+              - iex
+              - Invoke-
+              - rundll32
+              - regsvr32
+              - mshta
+              - cscript
+              - wscript
+              - .bat
+              - .hta
+              - .dll
+              - .ps1
+        - ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths
+          ObjectValueName|endswith: Path
+          NewValue|contains:
+            # Add more suspicious paths or binaries as you see fit.
+              - \Users\Public
+              - \AppData\Local\Temp\
+              - \Windows\Temp\
+              - \Desktop\
+              - \Downloads\
+              - '%temp%'
+              - '%tmp%'
+              - iex
+              - Invoke-
+              - rundll32
+              - regsvr32
+              - mshta
+              - cscript
+              - wscript
+              - .bat
+              - .hta
+              - .dll
+              - .ps1
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion
+          ObjectValueName|startswith: App Paths
+          ObjectValueName: ''
+          NewValue|contains:
+            # Add more suspicious paths or binaries as you see fit.
+              - \Users\Public
+              - \AppData\Local\Temp\
+              - \Windows\Temp\
+              - \Desktop\
+              - \Downloads\
+              - '%temp%'
+              - '%tmp%'
+              - iex
+              - Invoke-
+              - rundll32
+              - regsvr32
+              - mshta
+              - cscript
+              - wscript
+              - .bat
+              - .hta
+              - .dll
+              - .ps1
+        - ObjectName|endswith: \SOFTWARE\Microsoft\Windows\CurrentVersion
+          ObjectValueName|startswith: App Paths
+          ObjectValueName|endswith: Path
+          NewValue|contains:
+            # Add more suspicious paths or binaries as you see fit.
+              - \Users\Public
+              - \AppData\Local\Temp\
+              - \Windows\Temp\
+              - \Desktop\
+              - \Downloads\
+              - '%temp%'
+              - '%tmp%'
+              - iex
+              - Invoke-
+              - rundll32
+              - regsvr32
+              - mshta
+              - cscript
+              - wscript
+              - .bat
+              - .hta
+              - .dll
+              - .ps1
     condition: registry_set and selection
 falsepositives:
     - Legitimate applications registering their binary from on of the suspicious locations mentioned above (tune it)

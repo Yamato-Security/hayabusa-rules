@@ -20,8 +20,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths\
+        ObjectName|re: (?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\TypedPaths(?:\\|$)
     filter:
         ProcessName:
             - C:\Windows\explorer.exe

@@ -22,8 +22,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Software\Winternals\BGInfo\UserFields\
+        ObjectName|re: (?i)\\Software\\Winternals\\BGInfo\\UserFields(?:\\|$)
         NewValue|startswith: '6'
     condition: registry_set and selection
 falsepositives:

@@ -20,9 +20,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Policies\Microsoft\Windows Defender\PUAProtection
-        NewValue: DWORD (0x00000000)
+        - ObjectName|contains: \Policies\Microsoft\Windows Defender\PUAProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Policies\Microsoft\Windows Defender
+          ObjectValueName|startswith: PUAProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

@@ -22,7 +22,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \REGISTRY\MACHINE\SOFTWARE\Microsoft\HTMLHelp\data
+        - ObjectName|contains: \REGISTRY\MACHINE\SOFTWARE\Microsoft\HTMLHelp\data
+        - ObjectName|endswith: \REGISTRY\MACHINE\SOFTWARE\Microsoft\HTMLHelp
+          ObjectValueName|startswith: data
     condition: registry_event and selection
 falsepositives:
     - Unknown

@@ -20,13 +20,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         # HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile\EnableFirewall
         # HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile\EnableFirewall
         # HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile\EnableFirewall
-        ObjectName|contains: \Services\SharedAccess\Parameters\FirewallPolicy\
-        ObjectName|endswith: \EnableFirewall
-        NewValue: DWORD (0x00000000)
+        ObjectName|re: (?i)\\Services\\SharedAccess\\Parameters\\FirewallPolicy(?:\\|$)
+        ObjectValueName: EnableFirewall
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

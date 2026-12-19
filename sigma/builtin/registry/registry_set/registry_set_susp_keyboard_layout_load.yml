@@ -22,10 +22,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_registry:
-        ObjectName|contains:
-            - \Keyboard Layout\Preload\
-            - \Keyboard Layout\Substitutes\
+        ObjectName|re:
+            - (?i)\\Keyboard Layout\\Preload(?:\\|$)
+            - (?i)\\Keyboard Layout\\Substitutes(?:\\|$)
         NewValue|contains:
             - 00000429  # Persian (Iran)
             - 00050429  # Persian (Iran)

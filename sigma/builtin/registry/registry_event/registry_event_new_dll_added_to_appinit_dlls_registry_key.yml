@@ -23,13 +23,14 @@ detection:
         Channel: Security
     selection:
         - ObjectName|endswith:
-              - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_Dlls
-              - \SOFTWARE\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_Dlls
+              - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows
+              - \SOFTWARE\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Windows
+          ObjectValueName: AppInit_Dlls
         - NewName|endswith:
               - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_Dlls
               - \SOFTWARE\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_Dlls
     filter:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_event and (selection and not filter)
 falsepositives:
     - Unknown

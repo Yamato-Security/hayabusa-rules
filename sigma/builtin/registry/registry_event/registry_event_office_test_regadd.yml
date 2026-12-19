@@ -21,7 +21,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \Software\Microsoft\Office test\Special\Perf
+        - ObjectName|contains: \Software\Microsoft\Office test\Special\Perf
+        - ObjectName|endswith: \Software\Microsoft\Office test\Special
+          ObjectValueName|startswith: Perf
     condition: registry_event and selection
 falsepositives:
     - Unlikely
