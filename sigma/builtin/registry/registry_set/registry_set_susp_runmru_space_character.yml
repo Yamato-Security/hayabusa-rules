@@ -25,8 +25,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_key:
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU\
+        ObjectName|re: (?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU(?:\\|$)
         NewValue|contains: '#'
     selection_space_variation:
         NewValue|contains:

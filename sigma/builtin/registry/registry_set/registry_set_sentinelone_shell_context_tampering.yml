@@ -19,8 +19,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \shell\SentinelOneScan\command\
+        ObjectName|re: (?i)\\shell\\SentinelOneScan\\command(?:\\|$)
     filter_main_sentinelone_default_scan_binary:
         NewValue|startswith:
             - C:\Program Files\SentinelOne\Sentinel Agent

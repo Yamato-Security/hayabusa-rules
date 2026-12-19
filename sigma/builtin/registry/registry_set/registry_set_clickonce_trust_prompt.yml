@@ -22,14 +22,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\MICROSOFT\.NETFramework\Security\TrustManager\PromptingLevel\
-        ObjectName|endswith:
-            - \Internet
-            - \LocalIntranet
-            - \MyComputer
-            - \TrustedSites
-            - \UntrustedSites
+        ObjectName|re: (?i)\\SOFTWARE\\MICROSOFT\\\.NETFramework\\Security\\TrustManager\\PromptingLevel(?:\\|$)
+        ObjectValueName:
+            - Internet
+            - LocalIntranet
+            - MyComputer
+            - TrustedSites
+            - UntrustedSites
         NewValue: Enabled
     condition: registry_set and selection
 falsepositives:

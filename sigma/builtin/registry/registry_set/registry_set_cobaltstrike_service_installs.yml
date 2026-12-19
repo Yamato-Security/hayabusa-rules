@@ -26,11 +26,25 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_key:
-        - ObjectName|contains: \System\CurrentControlSet\Services
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})$
+          ObjectValueName|startswith: Services
         - ObjectName|contains|all:
               - \System\ControlSet
               - \Services
+        - ObjectName|contains: \System\ControlSet
+          ObjectValueName|startswith: Services
+        - ObjectName|endswith: \System
+          ObjectValueName|startswith: ControlSet
+          ObjectName|contains: \Services
+        - ObjectName|endswith: \System
+          ObjectValueName|startswith|all:
+              - ControlSet
+              - Services
     selection_details:
         - NewValue|contains|all:
               - ADMIN$

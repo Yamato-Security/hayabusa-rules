@@ -23,25 +23,39 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_root:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\Cryptography\Providers\
-            - \SOFTWARE\Microsoft\Cryptography\OID\EncodingType
-            - \SOFTWARE\WOW6432Node\Microsoft\Cryptography\Providers\
-            - \SOFTWARE\WOW6432Node\Microsoft\Cryptography\OID\EncodingType
+        - ObjectName|re:
+              - (?i)\\SOFTWARE\\Microsoft\\Cryptography\\Providers(?:\\|$)
+              - (?i)\\SOFTWARE\\WOW6432Node\\Microsoft\\Cryptography\\Providers(?:\\|$)
+        - ObjectName|contains:
+              - \SOFTWARE\Microsoft\Cryptography\OID\EncodingType
+              - \SOFTWARE\WOW6432Node\Microsoft\Cryptography\OID\EncodingType
+        - ObjectName|endswith:
+              - \SOFTWARE\Microsoft\Cryptography\OID
+              - \SOFTWARE\WOW6432Node\Microsoft\Cryptography\OID
+          ObjectValueName|startswith: EncodingType
     selection_dll:
-        ObjectName|contains:
-            - \Dll
-            - \$DLL
+        - ObjectName|contains:
+              - \Dll
+              - \$DLL
+        - ObjectValueName|startswith:
+              - Dll
+              - $DLL
     filter:
         NewValue:
             # Add more legitimate SIP providers according to your env
             - WINTRUST.DLL
             - mso.dll
     filter_poqexec:
-        ProcessName: C:\Windows\System32\poqexec.exe
-        ObjectName|contains: \CryptSIPDll
-        NewValue: C:\Windows\System32\PsfSip.dll
+        - ObjectName|contains: \CryptSIPDll
+          ProcessName: C:\Windows\System32\poqexec.exe
+          NewValue: C:\Windows\System32\PsfSip.dll
+        - ObjectValueName|startswith: CryptSIPDll
+          ProcessName: C:\Windows\System32\poqexec.exe
+          NewValue: C:\Windows\System32\PsfSip.dll
     condition: registry_set and (all of selection_* and not 1 of filter*)
 falsepositives:
     - Legitimate SIP being registered by the OS or different software.

@@ -21,8 +21,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \AppCompatFlags\Compatibility Assistant\Store\
+        ObjectName|re: (?i)\\AppCompatFlags\\Compatibility Assistant\\Store(?:\\|$)
     condition: registry_set and selection
 falsepositives:
     - This rule is to explore new applications on an endpoint. False positives depends on the organization.

@@ -25,8 +25,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \mscfile\shell\open\command\(Default)
+        ObjectName|endswith: \mscfile\shell\open\command
+        ObjectValueName: ''
     filter_main_default:
         NewValue|startswith:
             - '%SystemRoot%\system32\mmc.exe "%1" %'

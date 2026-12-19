@@ -25,24 +25,50 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     wow_classes_base:
-        ObjectName|contains: \Software\Wow6432Node\Classes
+        - ObjectName|contains: \Software\Wow6432Node\Classes
+        - ObjectName|endswith: \Software\Wow6432Node
+          ObjectValueName|startswith: Classes
     wow_classes:
-        ObjectName|contains:
-            - \Folder\ShellEx\ExtShellFolderViews
-            - \Folder\ShellEx\DragDropHandlers
-            - \Folder\ShellEx\ColumnHandlers
-            - \Directory\Shellex\DragDropHandlers
-            - \Directory\Shellex\CopyHookHandlers
-            - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}\Instance
-            - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}\Instance
-            - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}\Instance
-            - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}\Instance
-            - \AllFileSystemObjects\ShellEx\DragDropHandlers
-            - \ShellEx\PropertySheetHandlers
-            - \ShellEx\ContextMenuHandlers
+        - ObjectName|contains:
+              - \Folder\ShellEx\ExtShellFolderViews
+              - \Folder\ShellEx\DragDropHandlers
+              - \Folder\ShellEx\ColumnHandlers
+              - \Directory\Shellex\DragDropHandlers
+              - \Directory\Shellex\CopyHookHandlers
+              - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}\Instance
+              - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}\Instance
+              - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}\Instance
+              - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}\Instance
+              - \AllFileSystemObjects\ShellEx\DragDropHandlers
+              - \ShellEx\PropertySheetHandlers
+              - \ShellEx\ContextMenuHandlers
+        - ObjectName|endswith: \Folder\ShellEx
+          ObjectValueName|startswith:
+              - ExtShellFolderViews
+              - ColumnHandlers
+        - ObjectName|endswith:
+              - \Folder\ShellEx
+              - \Directory\Shellex
+              - \AllFileSystemObjects\ShellEx
+          ObjectValueName|startswith: DragDropHandlers
+        - ObjectName|endswith: \Directory\Shellex
+          ObjectValueName|startswith: CopyHookHandlers
+        - ObjectName|endswith:
+              - \CLSID\{AC757296-3522-4E11-9862-C17BE5A1767E}
+              - \CLSID\{ABE3B9A4-257D-4B97-BD1A-294AF496222E}
+              - \CLSID\{7ED96837-96F0-4812-B211-F13C24117ED3}
+              - \CLSID\{083863F1-70DE-11d0-BD40-00A0C911CE86}
+          ObjectValueName|startswith: Instance
+        - ObjectName|endswith: \ShellEx
+          ObjectValueName|startswith:
+              - PropertySheetHandlers
+              - ContextMenuHandlers
     filter:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_set and (wow_classes_base and wow_classes and not filter)
 falsepositives:
     - Legitimate software automatically (mostly, during installation) sets up autorun keys for legitimate reason

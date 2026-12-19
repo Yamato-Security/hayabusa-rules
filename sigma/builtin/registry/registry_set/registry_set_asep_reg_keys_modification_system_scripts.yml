@@ -25,16 +25,26 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     scripts_base:
-        ObjectName|contains: \Software\Policies\Microsoft\Windows\System\Scripts
+        - ObjectName|contains: \Software\Policies\Microsoft\Windows\System\Scripts
+        - ObjectName|endswith: \Software\Policies\Microsoft\Windows\System
+          ObjectValueName|startswith: Scripts
     scripts:
-        ObjectName|contains:
-            - \Startup
-            - \Shutdown
-            - \Logon
-            - \Logoff
+        - ObjectName|contains:
+              - \Startup
+              - \Shutdown
+              - \Logon
+              - \Logoff
+        - ObjectValueName|startswith:
+              - Startup
+              - Shutdown
+              - Logon
+              - Logoff
     filter:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_set and (scripts_base and scripts and not filter)
 falsepositives:
     - Legitimate software automatically (mostly, during installation) sets up autorun keys for legitimate reason

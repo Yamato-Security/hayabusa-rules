@@ -24,19 +24,34 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Active Directory Explorer
-            - \Handle
-            - \LiveKd
-            - \Process Explorer
-            - \ProcDump
-            - \PsExec
-            - \PsLoglist
-            - \PsPasswd
-            - \SDelete
-            - \Sysinternals
-        ObjectName|endswith: \EulaAccepted
+        - ObjectName|contains:
+              - \Active Directory Explorer
+              - \Handle
+              - \LiveKd
+              - \Process Explorer
+              - \ProcDump
+              - \PsExec
+              - \PsLoglist
+              - \PsPasswd
+              - \SDelete
+              - \Sysinternals
+          ObjectValueName: EulaAccepted
+        - ObjectValueName|startswith:
+              - Active Directory Explorer
+              - Handle
+              - LiveKd
+              - Process Explorer
+              - ProcDump
+              - PsExec
+              - PsLoglist
+              - PsPasswd
+              - SDelete
+              - Sysinternals
+          ObjectValueName: EulaAccepted
     condition: registry_set and selection
 falsepositives:
     - Legitimate use of SysInternals tools. Filter the legitimate paths used in your environment

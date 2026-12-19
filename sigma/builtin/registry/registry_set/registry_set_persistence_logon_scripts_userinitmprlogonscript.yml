@@ -22,8 +22,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: UserInitMprLogonScript
+        - ObjectName|contains: UserInitMprLogonScript
+        - ObjectValueName|contains: UserInitMprLogonScript
     condition: registry_set and selection
 falsepositives:
     - Investigate the contents of the "UserInitMprLogonScript" value to determine of the added script is legitimate

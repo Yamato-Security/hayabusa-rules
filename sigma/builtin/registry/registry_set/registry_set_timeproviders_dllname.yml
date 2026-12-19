@@ -24,9 +24,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Services\W32Time\TimeProviders
-        ObjectName|endswith: \DllName
+        - ObjectName|contains: \Services\W32Time\TimeProviders
+          ObjectValueName: DllName
+        - ObjectName|endswith: \Services\W32Time
+          ObjectValueName|startswith: TimeProviders
+          ObjectValueName: DllName
     filter_main_w32time:
         NewValue:
             - '%SystemRoot%\System32\vmictimeprovider.dll'

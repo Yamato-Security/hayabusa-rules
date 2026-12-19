@@ -21,9 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \FilterManager\FltmgrDevDriveAllowAntivirusFilter
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \FilterManager
+        ObjectValueName: FltmgrDevDriveAllowAntivirusFilter
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unlikely

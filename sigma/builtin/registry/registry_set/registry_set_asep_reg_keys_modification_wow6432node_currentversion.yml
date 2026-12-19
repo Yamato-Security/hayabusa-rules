@@ -25,15 +25,25 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_wow_nt_current_version_base:
-        ObjectName|contains: \SOFTWARE\Wow6432Node\Microsoft\Windows NT\CurrentVersion
+        - ObjectName|contains: \SOFTWARE\Wow6432Node\Microsoft\Windows NT\CurrentVersion
+        - ObjectName|endswith: \SOFTWARE\Wow6432Node\Microsoft\Windows NT
+          ObjectValueName|startswith: CurrentVersion
     selection_wow_nt_current_version:
-        ObjectName|contains:
-            - \Windows\Appinit_Dlls
-            - \Image File Execution Options
-            - \Drivers32
+        - ObjectName|contains:
+              - \Windows\Appinit_Dlls
+              - \Image File Execution Options
+              - \Drivers32
+        - ObjectName|endswith: \Windows
+          ObjectValueName|startswith: Appinit_Dlls
+        - ObjectValueName|startswith:
+              - Image File Execution Options
+              - Drivers32
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_null:
         NewValue: null
     filter_main_file_exec_options:

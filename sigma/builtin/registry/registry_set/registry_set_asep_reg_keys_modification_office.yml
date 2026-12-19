@@ -28,53 +28,102 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_office_root:
-        ObjectName|contains:
-            - \Software\Wow6432Node\Microsoft\Office
-            - \Software\Microsoft\Office
+        - ObjectName|contains:
+              - \Software\Wow6432Node\Microsoft\Office
+              - \Software\Microsoft\Office
+        - ObjectName|endswith:
+              - \Software\Wow6432Node\Microsoft
+              - \Software\Microsoft
+          ObjectValueName|startswith: Office
     selection_office_details:
-        ObjectName|contains:
-            - \Word\Addins
-            - \PowerPoint\Addins
-            - \Outlook\Addins
-            - \Onenote\Addins
-            - \Excel\Addins
-            - \Access\Addins
-            - test\Special\Perf
+        - ObjectName|contains:
+              - \Word\Addins
+              - \PowerPoint\Addins
+              - \Outlook\Addins
+              - \Onenote\Addins
+              - \Excel\Addins
+              - \Access\Addins
+              - test\Special\Perf
+        - ObjectName|endswith:
+              - \Word
+              - \PowerPoint
+              - \Outlook
+              - \Onenote
+              - \Excel
+              - \Access
+          ObjectValueName|startswith: Addins
+        - ObjectName|endswith: test\Special
+          ObjectValueName|startswith: Perf
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_null:
         NewValue: null
     filter_main_known_addins:
-        ProcessName|startswith:
-            - C:\Program Files\Microsoft Office\
-            - C:\Program Files (x86)\Microsoft Office\
-            - C:\PROGRA~2\MICROS~2\Office
-            - C:\Windows\System32\msiexec.exe
-            - C:\Windows\SysWOW64\msiexec.exe
-            - C:\Windows\System32\regsvr32.exe
-            - C:\Windows\SysWOW64\regsvr32.exe
-        ObjectName|contains:
-            - \Excel\Addins\AdHocReportingExcelClientLib.AdHocReportingExcelClientAddIn.1\
-            - \Excel\Addins\ExcelPlugInShell.PowerMapConnect\
-            - \Excel\Addins\NativeShim\
-            - \Excel\Addins\NativeShim.InquireConnector.1\
-            - \Excel\Addins\PowerPivotExcelClientAddIn.NativeEntry.1\
-            - \Outlook\AddIns\AccessAddin.DC\
-            - \Outlook\AddIns\ColleagueImport.ColleagueImportAddin\
-            - \Outlook\AddIns\EvernoteCC.EvernoteContactConnector\
-            - \Outlook\AddIns\EvernoteOLRD.Connect\
-            - \Outlook\Addins\OneNote.OutlookAddin
-            - \Outlook\Addins\DriveFSExtensionLib.Connect\
-            - \Outlook\Addins\GoogleAppsSync.Connect\
-            - \Outlook\Addins\Microsoft.VbaAddinForOutlook.1\
-            - \Outlook\Addins\OcOffice.OcForms\
-            - \Outlook\Addins\OscAddin.Connect\
-            - \Outlook\Addins\OutlookChangeNotifier.Connect\
-            - \Outlook\Addins\UCAddin.LyncAddin.1
-            - \Outlook\Addins\UCAddin.UCAddin.1
-            - \Outlook\Addins\UmOutlookAddin.FormRegionAddin\
-            - AddinTakeNotesService\FriendlyName
+        - ObjectName|re:
+              - (?i)\\Excel\\Addins\\AdHocReportingExcelClientLib\.AdHocReportingExcelClientAddIn\.1(?:\\|$)
+              - (?i)\\Excel\\Addins\\ExcelPlugInShell\.PowerMapConnect(?:\\|$)
+              - (?i)\\Excel\\Addins\\NativeShim(?:\\|$)
+              - (?i)\\Excel\\Addins\\NativeShim\.InquireConnector\.1(?:\\|$)
+              - (?i)\\Excel\\Addins\\PowerPivotExcelClientAddIn\.NativeEntry\.1(?:\\|$)
+              - (?i)\\Outlook\\AddIns\\AccessAddin\.DC(?:\\|$)
+              - (?i)\\Outlook\\AddIns\\ColleagueImport\.ColleagueImportAddin(?:\\|$)
+              - (?i)\\Outlook\\AddIns\\EvernoteCC\.EvernoteContactConnector(?:\\|$)
+              - (?i)\\Outlook\\AddIns\\EvernoteOLRD\.Connect(?:\\|$)
+              - (?i)\\Outlook\\Addins\\DriveFSExtensionLib\.Connect(?:\\|$)
+              - (?i)\\Outlook\\Addins\\GoogleAppsSync\.Connect(?:\\|$)
+              - (?i)\\Outlook\\Addins\\Microsoft\.VbaAddinForOutlook\.1(?:\\|$)
+              - (?i)\\Outlook\\Addins\\OcOffice\.OcForms(?:\\|$)
+              - (?i)\\Outlook\\Addins\\OscAddin\.Connect(?:\\|$)
+              - (?i)\\Outlook\\Addins\\OutlookChangeNotifier\.Connect(?:\\|$)
+              - (?i)\\Outlook\\Addins\\UmOutlookAddin\.FormRegionAddin(?:\\|$)
+          ProcessName|startswith:
+              - C:\Program Files\Microsoft Office\
+              - C:\Program Files (x86)\Microsoft Office\
+              - C:\PROGRA~2\MICROS~2\Office
+              - C:\Windows\System32\msiexec.exe
+              - C:\Windows\SysWOW64\msiexec.exe
+              - C:\Windows\System32\regsvr32.exe
+              - C:\Windows\SysWOW64\regsvr32.exe
+        - ObjectName|contains:
+              - \Outlook\Addins\OneNote.OutlookAddin
+              - \Outlook\Addins\UCAddin.LyncAddin.1
+              - \Outlook\Addins\UCAddin.UCAddin.1
+              - AddinTakeNotesService\FriendlyName
+          ProcessName|startswith:
+              - C:\Program Files\Microsoft Office\
+              - C:\Program Files (x86)\Microsoft Office\
+              - C:\PROGRA~2\MICROS~2\Office
+              - C:\Windows\System32\msiexec.exe
+              - C:\Windows\SysWOW64\msiexec.exe
+              - C:\Windows\System32\regsvr32.exe
+              - C:\Windows\SysWOW64\regsvr32.exe
+        - ObjectName|endswith: \Outlook\Addins
+          ObjectValueName|startswith:
+              - OneNote.OutlookAddin
+              - UCAddin.LyncAddin.1
+              - UCAddin.UCAddin.1
+          ProcessName|startswith:
+              - C:\Program Files\Microsoft Office\
+              - C:\Program Files (x86)\Microsoft Office\
+              - C:\PROGRA~2\MICROS~2\Office
+              - C:\Windows\System32\msiexec.exe
+              - C:\Windows\SysWOW64\msiexec.exe
+              - C:\Windows\System32\regsvr32.exe
+              - C:\Windows\SysWOW64\regsvr32.exe
+        - ObjectName|endswith: AddinTakeNotesService
+          ObjectValueName|startswith: FriendlyName
+          ProcessName|startswith:
+              - C:\Program Files\Microsoft Office\
+              - C:\Program Files (x86)\Microsoft Office\
+              - C:\PROGRA~2\MICROS~2\Office
+              - C:\Windows\System32\msiexec.exe
+              - C:\Windows\SysWOW64\msiexec.exe
+              - C:\Windows\System32\regsvr32.exe
+              - C:\Windows\SysWOW64\regsvr32.exe
     filter_main_officeclicktorun:
         ProcessName|startswith:
             - C:\Program Files\Common Files\Microsoft Shared\ClickToRun\
@@ -86,15 +135,15 @@ detection:
             - C:\Program Files (x86)\Microsoft Shared\VSTO\
         ProcessName|endswith: \VSTOInstaller.exe
     filter_optional_avg:
+        ObjectName|re: (?i)\\Microsoft\\Office\\Outlook\\Addins\\Antivirus\.AsOutExt(?:\\|$)
         ProcessName:
             - C:\Program Files\AVG\Antivirus\RegSvr.exe
             - C:\Program Files\AVG\Antivirus\x86\RegSvr.exe
-        ObjectName|contains: \Microsoft\Office\Outlook\Addins\Antivirus.AsOutExt\
     filter_optional_avast:
+        ObjectName|re: (?i)\\Microsoft\\Office\\Outlook\\Addins\\Avast\.AsOutExt(?:\\|$)
         ProcessName:
             - C:\Program Files\Avast Software\Avast\RegSvr.exe
             - C:\Program Files\Avast Software\Avast\x86\RegSvr.exe
-        ObjectName|contains: \Microsoft\Office\Outlook\Addins\Avast.AsOutExt\
     condition: registry_set and (all of selection_office_* and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Legitimate software or add-in installations and administrative configurations

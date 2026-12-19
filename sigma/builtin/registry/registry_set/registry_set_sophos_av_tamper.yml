@@ -20,12 +20,26 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Sophos Endpoint Defense\TamperProtection\Config\SAVEnabled
-            - \Sophos Endpoint Defense\TamperProtection\Config\SEDEnabled
-            - \Sophos\SAVService\TamperProtection\Enabled
-        NewValue: DWORD (0x00000000)
+        - ObjectName|contains:
+              - \Sophos Endpoint Defense\TamperProtection\Config\SAVEnabled
+              - \Sophos Endpoint Defense\TamperProtection\Config\SEDEnabled
+              - \Sophos\SAVService\TamperProtection\Enabled
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Sophos Endpoint Defense\TamperProtection\Config
+          ObjectValueName|startswith:
+              - SAVEnabled
+              - SEDEnabled
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Sophos\SAVService\TamperProtection
+          ObjectValueName|startswith: Enabled
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Some FP may occur when the feature is disabled by the AV itself, you should always investigate if the action was legitimate

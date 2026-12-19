@@ -20,13 +20,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Associations\
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Associations(?:\\|$)
     selection_value_default_file_type_rsik:
-        ObjectName|endswith: \DefaultFileTypeRisk
-        NewValue: DWORD (0x00006152)
+        ObjectValueName: DefaultFileTypeRisk
+        NewValueType: '%%1876'
+        NewValue: '24914'
     selection_value_low_risk_filetypes:
-        ObjectName|endswith: \LowRiskFileTypes
+        ObjectValueName: LowRiskFileTypes
         NewValue|contains: # Add more as you see fit
             - .zip;
             - .rar;

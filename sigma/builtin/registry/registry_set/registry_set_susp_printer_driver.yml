@@ -24,19 +24,34 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Control\Print\Environments\Windows x64\Drivers
-            - \Manufacturer
-        NewValue: (Empty)
+        - ObjectName|contains|all:
+              - \Control\Print\Environments\Windows x64\Drivers
+              - \Manufacturer
+          NewValue: ''
+        - ObjectName|contains: \Control\Print\Environments\Windows x64\Drivers
+          ObjectValueName|startswith: Manufacturer
+          NewValue: ''
+        - ObjectName|endswith: \Control\Print\Environments\Windows x64
+          ObjectValueName|startswith: Drivers
+          ObjectName|contains: \Manufacturer
+          NewValue: ''
+        - ObjectName|endswith: \Control\Print\Environments\Windows x64
+          ObjectValueName|startswith|all:
+              - Drivers
+              - Manufacturer
+          NewValue: ''
     filter_cutepdf:
-        ObjectName|contains: \CutePDF Writer v4.0\
+        ObjectName|re: (?i)\\CutePDF Writer v4\.0(?:\\|$)
     filter_vnc:
-        ObjectName|contains:
-            - \VNC Printer (PS)\
-            - \VNC Printer (UD)\
+        ObjectName|re:
+            - (?i)\\VNC Printer \(PS\)(?:\\|$)
+            - (?i)\\VNC Printer \(UD\)(?:\\|$)
     filter_pdf24:
-        ObjectName|contains: \Version-3\PDF24\
+        ObjectName|re: (?i)\\Version\-3\\PDF24(?:\\|$)
     condition: registry_set and (selection and not 1 of filter_*)
 falsepositives:
     - Alerts on legitimate printer drivers that do not set any more details in the Manufacturer value

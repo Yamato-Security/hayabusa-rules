@@ -25,8 +25,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_base:
-        ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths\url1
+        ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths
+        ObjectValueName: url1
         NewValue|contains|all:
             - '#'
             - http

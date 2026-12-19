@@ -23,10 +23,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Control\CI\
-            - \HVCIDisallowedImages
+        - ObjectName|re: (?i)\\Control\\CI(?:\\|$)
+          ObjectName|contains: \HVCIDisallowedImages
+        - ObjectName|re: (?i)\\Control\\CI(?:\\|$)
+          ObjectValueName|startswith: HVCIDisallowedImages
     condition: registry_set and selection
 falsepositives:
     - Legitimate usage of this key would also trigger this. Investigate the driver being added and make sure its intended

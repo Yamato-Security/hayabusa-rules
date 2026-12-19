@@ -24,8 +24,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Microsoft\.NETFramework\DbgManagedDebugger
+        ObjectName|endswith: \Microsoft\.NETFramework
+        ObjectValueName: DbgManagedDebugger
     filter:
         NewValue: '"C:\Windows\system32\vsjitdebugger.exe" PID %d APPDOM %d EXTEXT "%s" EVTHDL %d'
     condition: registry_set and (selection and not filter)

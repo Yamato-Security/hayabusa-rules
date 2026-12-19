@@ -18,12 +18,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\
-            - \Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1\
-        ObjectName|endswith: \Enabled
-        NewValue: DWORD (0x00000001)
+        ObjectName|re:
+            - (?i)\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1\.0(?:\\|$)
+            - (?i)\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1\.1(?:\\|$)
+        ObjectValueName: Enabled
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Legitimate enabling of the old tls versions due to incompatibility

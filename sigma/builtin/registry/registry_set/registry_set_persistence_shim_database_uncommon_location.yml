@@ -23,10 +23,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\InstalledSDB\
-            - \DatabasePath
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\InstalledSDB(?:\\|$)
+          ObjectName|contains: \DatabasePath
+        - ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\InstalledSDB(?:\\|$)
+          ObjectValueName|startswith: DatabasePath
     filter_main_known_locations:
         NewValue|contains: :\Windows\AppPatch\Custom
     condition: registry_set and (selection and not 1 of filter_main_*)

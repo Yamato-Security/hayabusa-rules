@@ -19,11 +19,18 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: Classes\.
-        NewValue: exefile
+        - ObjectName|contains: Classes\.
+          NewValue: exefile
+        - ObjectName|endswith: Classes
+          ObjectValueName|startswith: .
+          NewValue: exefile
     filter_main_exe_default:
-        ObjectName|endswith: Classes\.exe\(Default)
+        ObjectName|endswith: Classes\.exe
+        ObjectValueName: ''
     condition: registry_set and (selection and not 1 of filter_main_*)
 falsepositives:
     - Unknown

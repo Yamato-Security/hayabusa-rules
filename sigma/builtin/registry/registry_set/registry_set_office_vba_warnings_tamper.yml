@@ -25,9 +25,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Security\VBAWarnings
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: \Security
+        ObjectValueName: VBAWarnings
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unlikely

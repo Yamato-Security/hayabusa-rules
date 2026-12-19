@@ -21,19 +21,26 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_set_1:
-        ObjectName|endswith:
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\HideClock
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\HideSCAHealth
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\HideSCANetwork
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\HideSCAPower
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\HideSCAVolume
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
+        ObjectValueName:
+            - HideClock
+            - HideSCAHealth
+            - HideSCANetwork
+            - HideSCAPower
+            - HideSCAVolume
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_set_0:
-        ObjectName|endswith:
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowInfoTip
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowCompColor
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ObjectValueName:
+            - ShowInfoTip
+            - ShowCompColor
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and (1 of selection_set_*)
 falsepositives:
     - Legitimate admin script

@@ -27,11 +27,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Software\Microsoft\Office\
-            - \Outlook\WebView\
-        ObjectName|endswith: \URL
+        ObjectName|all|re:
+            - (?i)\\Software\\Microsoft\\Office(?:\\|$)
+            - (?i)\\Outlook\\WebView(?:\\|$)
+        ObjectValueName: URL
     condition: registry_set and selection
 falsepositives:
     - Unknown

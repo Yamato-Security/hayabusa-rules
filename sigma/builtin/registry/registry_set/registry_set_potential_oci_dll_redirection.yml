@@ -26,13 +26,18 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_ocilib:
-        ObjectName|endswith: \SOFTWARE\Microsoft\MSDTC\MTxOCI\OracleOciLib
+        ObjectName|endswith: \SOFTWARE\Microsoft\MSDTC\MTxOCI
+        ObjectValueName: OracleOciLib
     filter_main_ocilib_file:
         # it is looking when oci.dll name is changed to something else like evil.dll
         NewValue|contains: oci.dll
     selection_ocilibpath:
-        ObjectName|endswith: \SOFTWARE\Microsoft\MSDTC\MTxOCI\OracleOciLibPath
+        ObjectName|endswith: \SOFTWARE\Microsoft\MSDTC\MTxOCI
+        ObjectValueName: OracleOciLibPath
     filter_main_ocilibpath:
         # it is looking when oci.dll path is changed to something else like 'C:\Windows\Temp\'
         NewValue|contains: '%SystemRoot%\System32\'

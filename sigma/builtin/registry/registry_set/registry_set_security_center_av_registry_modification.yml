@@ -22,12 +22,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Software\Microsoft\Security Center\Provider\Av\
-        ObjectName|endswith:
-            - \ProductEXE
-            - \DisplayName
-            - \ReportingExe
+        ObjectName|re: (?i)\\Software\\Microsoft\\Security Center\\Provider\\Av(?:\\|$)
+        ObjectValueName:
+            - ProductEXE
+            - DisplayName
+            - ReportingExe
     filter_optional_antivirus:
         ProcessName: C:\Windows\System32\svchost.exe
         NewValue|contains:

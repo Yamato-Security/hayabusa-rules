@@ -24,22 +24,34 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \System\
-            - ControlSet
-            - \Services\
-        ObjectName|endswith: \Parameters\ServiceDll
+        - ObjectName|all|re:
+              - (?i)\\System(?:\\|$)
+              - (?i)\\Services(?:\\|$)
+          ObjectName|contains: ControlSet
+          ObjectName|endswith: \Parameters
+          ObjectValueName: ServiceDll
+        - ObjectName|all|re:
+              - (?i)\\System(?:\\|$)
+              - (?i)\\Services(?:\\|$)
+          ObjectValueName|contains: ControlSet
+          ObjectName|endswith: \Parameters
+          ObjectValueName: ServiceDll
     filter_main_printextensionmanger_1:
         NewValue: C:\Windows\system32\spool\drivers\x64\3\PrintConfig.dll
     filter_main_printextensionmanger_2:
+        ObjectName|endswith: \Services\PrintNotify\Parameters
+        ObjectValueName: ServiceDll
         ProcessName|endswith: \regsvr32.exe
-        ObjectName|endswith: \Services\PrintNotify\Parameters\ServiceDll
         NewValue|startswith: C:\WINDOWS\System32\DriverStore\FileRepository\
         NewValue|endswith: \arm64\PrintConfig.dll
     filter_main_domain_controller:
+        ObjectName|endswith: \Services\NTDS\Parameters
+        ObjectValueName: ServiceDll
         ProcessName: C:\Windows\system32\lsass.exe
-        ObjectName|endswith: \Services\NTDS\Parameters\ServiceDll
         NewValue: '%%systemroot%%\system32\ntdsa.dll'
     filter_main_poqexec:
         ProcessName: C:\Windows\System32\poqexec.exe

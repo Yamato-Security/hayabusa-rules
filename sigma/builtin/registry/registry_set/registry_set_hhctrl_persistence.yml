@@ -20,8 +20,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \CLSID\{52A2AAAE-085D-4187-97EA-8C30DB990436}\InprocServer32\(Default)
+        - ObjectName|contains: \CLSID\{52A2AAAE-085D-4187-97EA-8C30DB990436}\InprocServer32\(Default)
+        - ObjectName|endswith: \CLSID\{52A2AAAE-085D-4187-97EA-8C30DB990436}\InprocServer32
+          ObjectValueName: ''
     filter_main_default_value:
         NewValue:
             - '%%SystemRoot%%\System32\hhctrl.ocx'

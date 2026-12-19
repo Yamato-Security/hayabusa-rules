@@ -20,8 +20,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \EulaAccepted
+        ObjectValueName: EulaAccepted
     condition: registry_set and selection
 falsepositives:
     - Legitimate use of SysInternals tools

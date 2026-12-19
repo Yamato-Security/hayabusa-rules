@@ -20,12 +20,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Services\LanmanServer\Parameters\
-        ObjectName|endswith:
-            - \AutoShareWks
-            - \AutoShareServer
-        NewValue: DWORD (0x00000000)
+        ObjectName|re: (?i)\\Services\\LanmanServer\\Parameters(?:\\|$)
+        ObjectValueName:
+            - AutoShareWks
+            - AutoShareServer
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unknown

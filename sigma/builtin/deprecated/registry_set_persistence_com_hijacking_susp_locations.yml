@@ -22,11 +22,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \CLSID\
+        ObjectName|re: (?i)\\CLSID(?:\\|$)
         ObjectName|endswith:
-            - \InprocServer32\(Default)
-            - \LocalServer32\(Default)
+            - \InprocServer32
+            - \LocalServer32
+        ObjectValueName: ''
         NewValue|contains: # Add more suspicious paths and locations
             - \AppData\Local\Temp\
             - \Desktop\

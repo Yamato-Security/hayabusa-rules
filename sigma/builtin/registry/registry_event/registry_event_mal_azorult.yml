@@ -23,8 +23,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: SYSTEM\
-        ObjectName|endswith: \services\localNETService
+        ObjectName|re: (?i)SYSTEM(?:\\|$)
+        ObjectName|endswith: \services
+        ObjectValueName: localNETService
     condition: registry_event and selection
 falsepositives:
     - Unknown

@@ -24,7 +24,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: Microsoft\Windows NT\CurrentVersion\SilentProcessExit\lsass.exe
+        - ObjectName|contains: Microsoft\Windows NT\CurrentVersion\SilentProcessExit\lsass.exe
+        - ObjectName|endswith: Microsoft\Windows NT\CurrentVersion\SilentProcessExit
+          ObjectValueName|startswith: lsass.exe
     condition: registry_event and selection
 falsepositives:
     - Unlikely

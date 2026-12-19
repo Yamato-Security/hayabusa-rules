@@ -23,9 +23,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: SYSTEM\CurrentControlSet\Control\CrashControl
-        NewValue: DWORD (0x00000000)
+        - ObjectName|re: (?i)SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\CrashControl
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|re: (?i)SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control$
+          ObjectValueName|startswith: CrashControl
+          NewValueType: '%%1876'
+          NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Legitimate disabling of crashdumps

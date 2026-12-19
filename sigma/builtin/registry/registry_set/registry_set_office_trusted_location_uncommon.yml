@@ -24,9 +24,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: Security\Trusted Locations\Location
-        ObjectName|endswith: \Path
+        - ObjectName|contains: Security\Trusted Locations\Location
+          ObjectValueName: Path
+        - ObjectName|endswith: Security\Trusted Locations
+          ObjectValueName|startswith: Location
+          ObjectValueName: Path
     filter_exclude_known_paths:
         NewValue|contains:
             - '%APPDATA%\Microsoft\Templates'

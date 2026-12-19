@@ -23,8 +23,11 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \Microsoft\Active Setup\Installed Components
-        ObjectName|endswith: \StubPath
+        - ObjectName|contains: \Microsoft\Active Setup\Installed Components
+          ObjectValueName: StubPath
+        - ObjectName|endswith: \Microsoft\Active Setup
+          ObjectValueName|startswith: Installed Components
+          ObjectValueName: StubPath
     filter_optional_chrome:
         NewValue|contains|all:
             - C:\Program Files\Google\Chrome\Application\

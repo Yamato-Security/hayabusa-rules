@@ -22,7 +22,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: Services\WCESERVICE\Start
+        - ObjectName|contains: Services\WCESERVICE\Start
+        - ObjectName|endswith: Services\WCESERVICE
+          ObjectValueName|startswith: Start
     condition: registry_event and selection
 falsepositives:
     - Unknown

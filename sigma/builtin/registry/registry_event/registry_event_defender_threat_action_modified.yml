@@ -29,15 +29,16 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \Microsoft\Windows Defender\Threats\ThreatSeverityDefaultAction\
-        ObjectName|endswith:
-            - \1
-            - \2
-            - \4
-            - \5
+        ObjectName|re: (?i)\\Microsoft\\Windows Defender\\Threats\\ThreatSeverityDefaultAction(?:\\|$)
+        ObjectValueName:
+            - '1'
+            - '2'
+            - '4'
+            - '5'
+        NewValueType: '%%1876'
         NewValue:
-            - DWORD (0x00000006)   # Allow
-            - DWORD (0x00000009)   # NoAction
+            - '6'
+            - '9'
     condition: registry_event and selection
 falsepositives:
     - Legitimate administration via scripts or tools (e.g., SCCM, Intune, GPO enforcement). Correlate with administrative activity.

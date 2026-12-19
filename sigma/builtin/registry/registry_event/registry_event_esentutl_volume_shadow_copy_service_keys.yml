@@ -21,10 +21,15 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: System\CurrentControlSet\Services\VSS
-        ProcessName|endswith: esentutl.exe
+        - ObjectName|re: (?i)System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\VSS
+          ProcessName|endswith: esentutl.exe
+        - ObjectName|re: (?i)System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services$
+          ObjectValueName|startswith: VSS
+          ProcessName|endswith: esentutl.exe
     filter:
-        ObjectName|contains: System\CurrentControlSet\Services\VSS\Start
+        - ObjectName|re: (?i)System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\VSS\\Start
+        - ObjectName|re: (?i)System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\VSS$
+          ObjectValueName|startswith: Start
     condition: registry_event and (selection and not filter)
 falsepositives:
     - Unknown

@@ -22,19 +22,22 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Custom\
-        ObjectName|endswith:
-            - \csrss.exe
-            - \dllhost.exe
-            - \explorer.exe
-            - \RuntimeBroker.exe
-            - \services.exe
-            - \sihost.exe
-            - \svchost.exe
-            - \taskhostw.exe
-            - \winlogon.exe
-            - \WmiPrvSe.exe
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Custom(?:\\|$)
+        ObjectValueName:
+            - csrss.exe
+            - dllhost.exe
+            - explorer.exe
+            - RuntimeBroker.exe
+            - services.exe
+            - sihost.exe
+            - svchost.exe
+            - taskhostw.exe
+            - winlogon.exe
+            - WmiPrvSe.exe
     condition: registry_set and selection
 falsepositives:
     - Unknown

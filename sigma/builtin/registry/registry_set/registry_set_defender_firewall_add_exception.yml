@@ -26,11 +26,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Services\SharedAccess\Parameters\FirewallPolicy\
-            - \AuthorizedApplications\List
-        NewValue|contains: ':Enabled:'
+        - ObjectName|re: (?i)\\Services\\SharedAccess\\Parameters\\FirewallPolicy(?:\\|$)
+          ObjectName|contains: \AuthorizedApplications\List
+          NewValue|contains: ':Enabled:'
+        - ObjectName|re: (?i)\\Services\\SharedAccess\\Parameters\\FirewallPolicy(?:\\|$)
+          ObjectName|endswith: \AuthorizedApplications
+          ObjectValueName|startswith: List
+          NewValue|contains: ':Enabled:'
     condition: registry_set and selection
 falsepositives:
     - Unknown

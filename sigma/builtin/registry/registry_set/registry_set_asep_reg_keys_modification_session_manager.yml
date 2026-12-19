@@ -26,18 +26,30 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     session_manager_base:
-        ObjectName|contains: \System\CurrentControlSet\Control\Session Manager
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\Session Manager
+        - ObjectName|re: (?i)\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control$
+          ObjectValueName|startswith: Session Manager
     session_manager:
-        ObjectName|contains:
-            - \SetupExecute
-            - \S0InitialCommand
-            - \KnownDlls
-            - \Execute
-            - \BootExecute
-            - \AppCertDlls
+        - ObjectName|contains:
+              - \SetupExecute
+              - \S0InitialCommand
+              - \KnownDlls
+              - \Execute
+              - \BootExecute
+              - \AppCertDlls
+        - ObjectValueName|startswith:
+              - SetupExecute
+              - S0InitialCommand
+              - KnownDlls
+              - Execute
+              - BootExecute
+              - AppCertDlls
     filter:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_set and (session_manager_base and session_manager and not filter)
 falsepositives:
     - Legitimate software automatically (mostly, during installation) sets up autorun keys for legitimate reason

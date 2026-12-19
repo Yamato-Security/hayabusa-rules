@@ -23,7 +23,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Run\ntkd
+        - ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\Run\ntkd
+        - ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion\Run
+          ObjectValueName|startswith: ntkd
     condition: registry_event and selection
 level: critical
 ruletype: Sigma

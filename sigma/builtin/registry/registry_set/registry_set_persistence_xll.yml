@@ -21,9 +21,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: Software\Microsoft\Office\
-        ObjectName|endswith: \Excel\Options
+        ObjectName|re: (?i)Software\\Microsoft\\Office(?:\\|$)
+        ObjectName|endswith: \Excel
+        ObjectValueName: Options
         NewValue|startswith: '/R '
         NewValue|endswith: .xll
     condition: registry_set and selection

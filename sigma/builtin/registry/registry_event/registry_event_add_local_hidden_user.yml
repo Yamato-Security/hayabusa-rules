@@ -21,8 +21,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains: \SAM\SAM\Domains\Account\Users\Names\
-        ObjectName|endswith: $\(Default)
+        ObjectName|re: (?i)\\SAM\\SAM\\Domains\\Account\\Users\\Names(?:\\|$)
+        ObjectName|endswith: $
+        ObjectValueName: ''
         ProcessName|endswith: \lsass.exe
     condition: registry_event and selection
 falsepositives:

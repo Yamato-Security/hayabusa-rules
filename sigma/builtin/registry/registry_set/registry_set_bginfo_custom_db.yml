@@ -20,8 +20,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Software\Winternals\BGInfo\Database
+        ObjectName|endswith: \Software\Winternals\BGInfo
+        ObjectValueName: Database
     condition: registry_set and selection
 falsepositives:
     - Legitimate use of external DB to save the results

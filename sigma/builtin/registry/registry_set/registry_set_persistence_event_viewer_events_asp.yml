@@ -12,7 +12,7 @@ references:
     - https://github.com/redcanaryco/atomic-red-team/blob/f296668303c29d3f4c07e42bdd2b28d8dd6625f9/atomics/T1112/T1112.md
 author: Nasreddine Bencherchali (Nextron Systems)
 date: 2023-02-17
-modified: 2023-03-05
+modified: 2026-12-18
 tags:
     - attack.persistence
     - attack.defense-impairment
@@ -24,24 +24,35 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         # Covers both "\Policies\" and "\Software\" paths for both "Machine" and "User" level configs
         # Also "MicrosoftRedirectionProgramCommandLineParameters" key
-        ObjectName|contains:
-            - \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionProgram
-            - \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionURL
+        - ObjectName|contains:
+              - \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionProgram
+              - \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionURL
+        # Covers both "\Policies\" and "\Software\" paths for both "Machine" and "User" level configs
+        # Also "MicrosoftRedirectionProgramCommandLineParameters" key
+        - ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Event Viewer
+          ObjectValueName|startswith:
+              - MicrosoftRedirectionProgram
+              - MicrosoftRedirectionURL
     filter_default_redirect_program:
+        ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Event Viewer
+        ObjectValueName: MicrosoftRedirectionProgram
         ProcessName|endswith: C:\WINDOWS\system32\svchost.exe
-        ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionProgram
         NewValue: '%%SystemRoot%%\PCHealth\HelpCtr\Binaries\HelpCtr.exe'
     filter_default_redirect_program_cli:
+        ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Event Viewer
+        ObjectValueName: MicrosoftRedirectionProgramCommandLineParameters
         ProcessName|endswith: C:\WINDOWS\system32\svchost.exe
-        ObjectName|endswith: \Microsoft\Windows NT\CurrentVersion\Event Viewer\MicrosoftRedirectionProgramCommandLineParameters
-        NewValue: -url hcp://services/centers/support?topic=%%s
+        NewValue: -url hcp://services/centers/support\?topic=%%s
     filter_url:
         NewValue: http://go.microsoft.com/fwlink/events.asp
     filter_cleaner:
-        NewValue: (Empty)
+        NewValue: ''
     condition: registry_set and (selection and not 1 of filter_*)
 falsepositives:
     - Unknown

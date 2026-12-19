@@ -29,8 +29,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_key:
-        ObjectName|contains: \Shell\Open\Command
+        - ObjectName|contains: \Shell\Open\Command
+        - ObjectName|endswith: \Shell\Open
+          ObjectValueName|startswith: Command
     selection_value_img:
         NewValue|contains:
             - powershell

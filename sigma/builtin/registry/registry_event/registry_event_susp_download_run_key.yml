@@ -23,16 +23,27 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ProcessName|contains:
-            - \AppData\Local\Packages\Microsoft.Outlook_
-            - \AppData\Local\Microsoft\Olk\Attachments\
-            - \Downloads\
-            - \Temporary Internet Files\Content.Outlook\
-            - \Local Settings\Temporary Internet Files\
-        ObjectName|contains:
-            - \Software\Microsoft\Windows\CurrentVersion\Run
-            - \Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run
-            - \Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run
+        - ObjectName|contains:
+              - \Software\Microsoft\Windows\CurrentVersion\Run
+              - \Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run
+              - \Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run
+          ProcessName|contains:
+              - \AppData\Local\Packages\Microsoft.Outlook_
+              - \AppData\Local\Microsoft\Olk\Attachments\
+              - \Downloads\
+              - \Temporary Internet Files\Content.Outlook\
+              - \Local Settings\Temporary Internet Files\
+        - ObjectName|endswith:
+              - \Software\Microsoft\Windows\CurrentVersion
+              - \Software\WOW6432Node\Microsoft\Windows\CurrentVersion
+              - \Software\Microsoft\Windows\CurrentVersion\Policies\Explorer
+          ObjectValueName|startswith: Run
+          ProcessName|contains:
+              - \AppData\Local\Packages\Microsoft.Outlook_
+              - \AppData\Local\Microsoft\Olk\Attachments\
+              - \Downloads\
+              - \Temporary Internet Files\Content.Outlook\
+              - \Local Settings\Temporary Internet Files\
     condition: registry_event and selection
 falsepositives:
     - Software installers downloaded and used by users

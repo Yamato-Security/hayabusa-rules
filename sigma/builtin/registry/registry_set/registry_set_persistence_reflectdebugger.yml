@@ -22,8 +22,12 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Microsoft\Windows\Windows Error Reporting\Hangs\ReflectDebugger
+        ObjectName|endswith: \Microsoft\Windows\Windows Error Reporting\Hangs
+        ObjectValueName: ReflectDebugger
     condition: registry_set and selection
 falsepositives:
     - Unknown

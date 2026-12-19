@@ -22,23 +22,29 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection1:
-        ObjectName|endswith: Software\Classes\exefile\shell\runas\command\isolatedCommand
+        ObjectName|endswith: Software\Classes\exefile\shell\runas\command
+        ObjectValueName: isolatedCommand
     selection2:
-        ObjectName|endswith: Software\Classes\Folder\shell\open\command\SymbolicLinkValue
+        ObjectName|endswith: Software\Classes\Folder\shell\open\command
+        ObjectValueName: SymbolicLinkValue
         NewValue|re: -1[0-9]{3}\\Software\\Classes\\
     filter_main_isolatedcommand_deffault:
-        ObjectName|endswith: SOFTWARE\Classes\exefile\shell\runas\command\IsolatedCommand
+        ObjectName|endswith: SOFTWARE\Classes\exefile\shell\runas\command
+        ObjectValueName: IsolatedCommand
         NewValue:
             - '"%%1" %%\*'
             - '"%1" %\*'
     filter_optional_container_worker:
+        ObjectName|re: (?i)\\Windows\\Containers\\Layers(?:\\|$)
         ProcessName|startswith:
             - C:\Windows\System32\
             - C:\Windows\SysWOW64\
             - C:\Windows\WinSxS\
         ProcessName|endswith: \containerworker.exe
-        ObjectName|contains: \Windows\Containers\Layers\
     condition: registry_set and (1 of selection* and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Unknown

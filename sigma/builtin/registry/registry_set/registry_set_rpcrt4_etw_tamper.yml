@@ -22,12 +22,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Microsoft\Windows NT\Rpc\ExtErrorInformation
+        ObjectName|endswith: \Microsoft\Windows NT\Rpc
+        ObjectValueName: ExtErrorInformation
+        NewValueType: '%%1876'
         NewValue:
-            # This is disabled by default for some reason
-            - DWORD (0x00000000)   # Off
-            - DWORD (0x00000002)   # Off with exceptions
+            - '0'
+            - '2'
     condition: registry_set and selection
 falsepositives:
     - Unknown

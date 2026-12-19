@@ -22,11 +22,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         ProcessName|endswith: \rundll32.exe
     registry:
-        ObjectName|contains: \Control Panel\Desktop\SCRNSAVE.EXE
-        NewValue|endswith: .scr
+        - ObjectName|contains: \Control Panel\Desktop\SCRNSAVE.EXE
+          NewValue|endswith: .scr
+        - ObjectName|endswith: \Control Panel\Desktop
+          ObjectValueName|startswith: SCRNSAVE.EXE
+          NewValue|endswith: .scr
     filter:
         NewValue|contains:
             - C:\Windows\System32\

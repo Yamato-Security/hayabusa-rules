@@ -21,9 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Services\WinDefend\Start
-        NewValue: DWORD (0x00000004)
+        ObjectName|endswith: \Services\WinDefend
+        ObjectValueName: Start
+        NewValueType: '%%1876'
+        NewValue: '4'
     condition: registry_set and selection
 falsepositives:
     - Administrator actions

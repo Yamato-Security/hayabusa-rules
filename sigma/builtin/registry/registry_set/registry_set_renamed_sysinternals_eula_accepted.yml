@@ -24,17 +24,30 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \PsExec
-            - \ProcDump
-            - \Handle
-            - \LiveKd
-            - \Process Explorer
-            - \PsLoglist
-            - \PsPasswd
-            - \Active Directory Explorer
-        ObjectName|endswith: \EulaAccepted
+        - ObjectName|contains:
+              - \PsExec
+              - \ProcDump
+              - \Handle
+              - \LiveKd
+              - \Process Explorer
+              - \PsLoglist
+              - \PsPasswd
+              - \Active Directory Explorer
+          ObjectValueName: EulaAccepted
+        - ObjectValueName|startswith:
+              - PsExec
+              - ProcDump
+              - Handle
+              - LiveKd
+              - Process Explorer
+              - PsLoglist
+              - PsPasswd
+              - Active Directory Explorer
+          ObjectValueName: EulaAccepted
     filter_main_image_names:
         ProcessName|endswith:
             - \PsExec.exe

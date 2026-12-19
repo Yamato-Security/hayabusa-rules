@@ -21,21 +21,36 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: Software\Microsoft\Windows\CurrentVersion
-        NewValue|contains:
-            - 'vbscript:'
-            - 'jscript:'
-            - mshtml,
-            - RunHTMLApplication
-            - Execute(
-            - CreateObject
-            - window.close
+        - ObjectName|contains: Software\Microsoft\Windows\CurrentVersion
+          NewValue|contains:
+              - 'vbscript:'
+              - 'jscript:'
+              - mshtml,
+              - RunHTMLApplication
+              - Execute(
+              - CreateObject
+              - window.close
+        - ObjectName|endswith: Software\Microsoft\Windows
+          ObjectValueName|startswith: CurrentVersion
+          NewValue|contains:
+              - 'vbscript:'
+              - 'jscript:'
+              - mshtml,
+              - RunHTMLApplication
+              - Execute(
+              - CreateObject
+              - window.close
     filter:
-        ObjectName|contains: Software\Microsoft\Windows\CurrentVersion\Run
+        - ObjectName|contains: Software\Microsoft\Windows\CurrentVersion\Run
+        - ObjectName|endswith: Software\Microsoft\Windows\CurrentVersion
+          ObjectValueName|startswith: Run
     filter_dotnet:
+        ObjectName|re: (?i)\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Installer\\UserData(?:\\|$)
         ProcessName|endswith: \msiexec.exe
-        ObjectName|contains: \SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData\
         NewValue|contains:
             - \Microsoft.NET\Primary Interop Assemblies\Microsoft.mshtml.dll
             - <\Microsoft.mshtml,fileVersion=

@@ -19,11 +19,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains|all:
-            - \Software\Classes\
-            - \shell\
-            - \command\
+        ObjectName|all|re:
+            - (?i)\\Software\\Classes(?:\\|$)
+            - (?i)\\shell(?:\\|$)
+            - (?i)\\command(?:\\|$)
     condition: registry_set and selection
 falsepositives:
     - Likely from new software installation suggesting to add context menu items. Such as "PowerShell", "Everything", "Git", etc.

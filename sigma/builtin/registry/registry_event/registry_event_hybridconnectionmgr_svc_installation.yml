@@ -21,9 +21,13 @@ detection:
         EventID: 4657
         Channel: Security
     selection1:
-        ObjectName|contains: \Services\HybridConnectionManager
+        - ObjectName|contains: \Services\HybridConnectionManager
+        - ObjectName|endswith: \Services
+          ObjectValueName|startswith: HybridConnectionManager
     selection2:
-        OperationType: '%%1905'
+        OperationType:
+            - '%%1904'
+            - '%%1905'
         NewValue|contains: Microsoft.HybridConnectionManager.Listener.exe
     condition: registry_event and (selection1 or selection2)
 falsepositives:

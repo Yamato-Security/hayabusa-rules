@@ -25,18 +25,31 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_global_flag:
-        ObjectName|contains|all:
-            - \Microsoft\Windows NT\CurrentVersion\
-            - \Image File Execution Options\
-            - \GlobalFlag
+        - ObjectName|all|re:
+              - (?i)\\Microsoft\\Windows NT\\CurrentVersion(?:\\|$)
+              - (?i)\\Image File Execution Options(?:\\|$)
+          ObjectName|contains: \GlobalFlag
+        - ObjectName|all|re:
+              - (?i)\\Microsoft\\Windows NT\\CurrentVersion(?:\\|$)
+              - (?i)\\Image File Execution Options(?:\\|$)
+          ObjectValueName|startswith: GlobalFlag
     selection_silent_process:
-        ObjectName|contains|all:
-            - \Microsoft\Windows NT\CurrentVersion\
-            - \SilentProcessExit\
-        ObjectName|contains:
-            - \ReportingMode
-            - \MonitorProcess
+        - ObjectName|all|re:
+              - (?i)\\Microsoft\\Windows NT\\CurrentVersion(?:\\|$)
+              - (?i)\\SilentProcessExit(?:\\|$)
+          ObjectName|contains:
+              - \ReportingMode
+              - \MonitorProcess
+        - ObjectName|all|re:
+              - (?i)\\Microsoft\\Windows NT\\CurrentVersion(?:\\|$)
+              - (?i)\\SilentProcessExit(?:\\|$)
+          ObjectValueName|startswith:
+              - ReportingMode
+              - MonitorProcess
     condition: registry_set and (1 of selection_*)
 falsepositives:
     - Unknown

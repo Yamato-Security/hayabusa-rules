@@ -25,10 +25,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
         ObjectName|endswith:
-            - \ShellIds\Microsoft.PowerShell\ExecutionPolicy
-            - \Policies\Microsoft\Windows\PowerShell\ExecutionPolicy
+            - \ShellIds\Microsoft.PowerShell
+            - \Policies\Microsoft\Windows\PowerShell
+        ObjectValueName: ExecutionPolicy
         NewValue|contains:
             - Bypass
             - Unrestricted

@@ -26,9 +26,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \Software\Microsoft\Windows Script\Settings\AmsiEnable
-        NewValue: DWORD (0x00000000)
+        ObjectName|endswith: \Software\Microsoft\Windows Script\Settings
+        ObjectValueName: AmsiEnable
+        NewValueType: '%%1876'
+        NewValue: '0'
     condition: registry_set and selection
 falsepositives:
     - Unlikely

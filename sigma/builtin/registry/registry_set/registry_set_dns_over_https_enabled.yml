@@ -29,15 +29,23 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_edge:
-        ObjectName|endswith: \SOFTWARE\Policies\Microsoft\Edge\BuiltInDnsClientEnabled
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: \SOFTWARE\Policies\Microsoft\Edge
+        ObjectValueName: BuiltInDnsClientEnabled
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_chrome:
-        ObjectName|endswith: \SOFTWARE\Google\Chrome\DnsOverHttpsMode
+        ObjectName|endswith: \SOFTWARE\Google\Chrome
+        ObjectValueName: DnsOverHttpsMode
         NewValue: secure
     selection_firefox:
-        ObjectName|endswith: \SOFTWARE\Policies\Mozilla\Firefox\DNSOverHTTPS\Enabled
-        NewValue: DWORD (0x00000001)
+        ObjectName|endswith: \SOFTWARE\Policies\Mozilla\Firefox\DNSOverHTTPS
+        ObjectValueName: Enabled
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and (1 of selection_*)
 falsepositives:
     - Unlikely

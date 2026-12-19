@@ -31,18 +31,25 @@ detection:
         EventID: 4657
         Channel: Security
     selection_1:
-        OperationType: '%%1905'
-        ObjectName|endswith: Classes\ms-settings\shell\open\command\SymbolicLinkValue
+        ObjectName|endswith: Classes\ms-settings\shell\open\command
+        ObjectValueName: SymbolicLinkValue
+        OperationType:
+            - '%%1904'
+            - '%%1905'
         NewValue|contains: \Software\Classes\{
     selection_2:
-        ObjectName|endswith: Classes\ms-settings\shell\open\command\DelegateExecute
+        ObjectName|endswith: Classes\ms-settings\shell\open\command
+        ObjectValueName: DelegateExecute
     selection_3:
-        OperationType: '%%1905'
         ObjectName|endswith:
-            - Classes\ms-settings\shell\open\command\(Default)
-            - Classes\exefile\shell\open\command\(Default)
+            - Classes\ms-settings\shell\open\command
+            - Classes\exefile\shell\open\command
+        ObjectValueName: ''
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     filter_main_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_main_default_com:
         NewValue:
             - '{4813071a-41ad-44a2-9835-886d2f63ca30}'
@@ -50,18 +57,21 @@ detection:
             - '{4ED3A719-CEA8-4BD9-910D-E252F997AFC2}'
             - '{BFEC0C93-0B7D-4F2C-B09C-AFFFC4BDAE78}'
     filter_main_exefile_default:
-        OperationType: '%%1905'
-        ObjectName|endswith: \exefile\shell\open\command\(Default)
+        ObjectName|endswith: \exefile\shell\open\command
+        ObjectValueName: ''
+        OperationType:
+            - '%%1904'
+            - '%%1905'
         NewValue:
             - '"%%1" %%\*'
             - '"%1" %\*'
     filter_optional_container_worker:
+        ObjectName|re: (?i)\\Windows\\Containers\\Layers(?:\\|$)
         ProcessName|startswith:
             - C:\Windows\System32\
             - C:\Windows\SysWOW64\
             - C:\Windows\WinSxS\
         ProcessName|endswith: \containerworker.exe
-        ObjectName|contains: \Windows\Containers\Layers\
     condition: registry_event and (1 of selection_* and not 1 of filter_main_* and not 1 of filter_optional_container_*)
 falsepositives:
     - Unknown

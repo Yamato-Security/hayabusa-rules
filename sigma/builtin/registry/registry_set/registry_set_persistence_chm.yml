@@ -20,10 +20,17 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Software\Microsoft\HtmlHelp Author\Location
-            - \Software\WOW6432Node\Microsoft\HtmlHelp Author\Location
+        - ObjectName|contains:
+              - \Software\Microsoft\HtmlHelp Author\Location
+              - \Software\WOW6432Node\Microsoft\HtmlHelp Author\Location
+        - ObjectName|endswith:
+              - \Software\Microsoft\HtmlHelp Author
+              - \Software\WOW6432Node\Microsoft\HtmlHelp Author
+          ObjectValueName|startswith: Location
     condition: registry_set and selection
 falsepositives:
     - Unknown

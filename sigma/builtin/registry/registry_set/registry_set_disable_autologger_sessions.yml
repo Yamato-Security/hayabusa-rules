@@ -30,27 +30,39 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains: \Control\WMI\Autologger\
+        ObjectName|re: (?i)\\Control\\WMI\\Autologger(?:\\|$)
     selection_values:
-        ObjectName|contains:
-            - \EventLog-
-            - \Defender
-        ObjectName|endswith:
-            - \Enabled
-            - \Start
-        NewValue: DWORD (0x00000000)
+        - ObjectName|contains:
+              - \EventLog-
+              - \Defender
+          ObjectValueName:
+              - Enabled
+              - Start
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectValueName|startswith:
+              - EventLog-
+              - Defender
+          ObjectValueName:
+              - Enabled
+              - Start
+          NewValueType: '%%1876'
+          NewValue: '0'
     filter_main_wevtutil:
         ProcessName: C:\Windows\system32\wevtutil.exe
     filter_main_defender:
+        ObjectName|re:
+            - (?i)\\DefenderApiLogger(?:\\|$)
+            - (?i)\\DefenderAuditLogger(?:\\|$)
         ProcessName|startswith:
             - C:\ProgramData\Microsoft\Windows Defender\Platform\
             - C:\Program Files\Windows Defender\
             - C:\Program Files (x86)\Windows Defender\
         ProcessName|endswith: \MsMpEng.exe
-        ObjectName|contains:
-            - \DefenderApiLogger\
-            - \DefenderAuditLogger\
     condition: registry_set and (all of selection_* and not 1 of filter_main_*)
 falsepositives:
     - Unknown

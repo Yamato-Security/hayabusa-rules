@@ -24,9 +24,13 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains:
-            - \CurrentControlSet\Services\NTDS\DirectoryServiceExtPt
-            - \CurrentControlSet\Services\NTDS\LsaDbExtPt
+        - ObjectName|re:
+              - (?i)\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\NTDS\\DirectoryServiceExtPt
+              - (?i)\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\NTDS\\LsaDbExtPt
+        - ObjectName|re: (?i)\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services\\NTDS$
+          ObjectValueName|startswith:
+              - DirectoryServiceExtPt
+              - LsaDbExtPt
     filter_domain_controller:
         ProcessName: C:\Windows\system32\lsass.exe
         NewValue:

@@ -20,11 +20,19 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Root\InventoryApplicationFile\winsat.exe|
-        ObjectName|endswith: \LowerCaseLongPath
-        NewValue|startswith: c:\users\
-        NewValue|endswith: \appdata\local\temp\system32\winsat.exe
+        - ObjectName|contains: \Root\InventoryApplicationFile\winsat.exe|
+          ObjectValueName: LowerCaseLongPath
+          NewValue|startswith: c:\users\
+          NewValue|endswith: \appdata\local\temp\system32\winsat.exe
+        - ObjectName|endswith: \Root\InventoryApplicationFile
+          ObjectValueName|startswith: winsat.exe|
+          ObjectValueName: LowerCaseLongPath
+          NewValue|startswith: c:\users\
+          NewValue|endswith: \appdata\local\temp\system32\winsat.exe
     condition: registry_set and selection
 falsepositives:
     - Unknown

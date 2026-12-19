@@ -26,9 +26,9 @@ detection:
         EventID: 4657
         Channel: Security
     selection:
-        ObjectName|contains:
-            - \Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\
-            - \Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\
+        ObjectName|re:
+            - (?i)\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks(?:\\|$)
+            - (?i)\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree(?:\\|$)
     condition: registry_event and selection
 falsepositives:
     - Likely as this is a normal behaviour on Windows

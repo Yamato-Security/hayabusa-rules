@@ -20,20 +20,23 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_1:
-        ObjectName|startswith: \REGISTRY\MACHINE\System\CurrentControlSet\Services\
-        ObjectName|endswith: \Start
+        ObjectName|re: (?i)^\\REGISTRY\\MACHINE\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services(?:\\|$)
+        ObjectValueName: Start
+        NewValueType: '%%1876'
+        NewValue:
+            - '0'
+            - '1'
+            - '2'
         ProcessName|contains:
             - \AppData\Local\
             - \AppData\Roaming\
-        NewValue:
-            - DWORD (0x00000000)    # boot
-            - DWORD (0x00000001)    # System
-            - DWORD (0x00000002)    # Automatic
-            # 3 - Manual , 4 - Disabled
     selection_2:
-        ObjectName|startswith: \REGISTRY\MACHINE\System\CurrentControlSet\Services\
-        ObjectName|endswith: \ImagePath
+        ObjectName|re: (?i)^\\REGISTRY\\MACHINE\\System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Services(?:\\|$)
+        ObjectValueName: ImagePath
         NewValue|contains:
             - \AppData\Local\
             - \AppData\Roaming\

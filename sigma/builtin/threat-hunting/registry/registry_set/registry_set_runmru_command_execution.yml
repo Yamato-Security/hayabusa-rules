@@ -25,10 +25,15 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \Microsoft\Windows\CurrentVersion\Explorer\RunMRU
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\Explorer\RunMRU
+        - ObjectName|endswith: \Microsoft\Windows\CurrentVersion\Explorer
+          ObjectValueName|startswith: RunMRU
     filter_main_mrulist:
-        ObjectName|endswith: \MRUList
+        ObjectValueName: MRUList
     filter_optional_ping:
         NewValue|contains: ping
     filter_optional_generic:

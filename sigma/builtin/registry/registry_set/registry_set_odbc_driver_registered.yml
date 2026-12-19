@@ -19,20 +19,29 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \SOFTWARE\ODBC\ODBCINST.INI\
-        ObjectName|endswith: \Driver
+        ObjectName|re: (?i)\\SOFTWARE\\ODBC\\ODBCINST\.INI(?:\\|$)
+        ObjectValueName: Driver
     filter_main_sqlserver:
-        ObjectName|contains: \SQL Server\
+        ObjectName|re: (?i)\\SQL Server(?:\\|$)
         NewValue: '%WINDIR%\System32\SQLSRV32.dll'
     filter_optional_office_access:
-        ObjectName|contains: '\Microsoft Access '
-        NewValue|startswith: C:\Progra
-        NewValue|endswith: \ACEODBC.DLL
+        - ObjectName|contains: '\Microsoft Access '
+          NewValue|startswith: C:\Progra
+          NewValue|endswith: \ACEODBC.DLL
+        - ObjectValueName|startswith: 'Microsoft Access '
+          NewValue|startswith: C:\Progra
+          NewValue|endswith: \ACEODBC.DLL
     filter_optional_office_excel:
-        ObjectName|contains: \Microsoft Excel Driver
-        NewValue|startswith: C:\Progra
-        NewValue|endswith: \ACEODBC.DLL
+        - ObjectName|contains: \Microsoft Excel Driver
+          NewValue|startswith: C:\Progra
+          NewValue|endswith: \ACEODBC.DLL
+        - ObjectValueName|startswith: Microsoft Excel Driver
+          NewValue|startswith: C:\Progra
+          NewValue|endswith: \ACEODBC.DLL
     condition: registry_set and (selection and not 1 of filter_main_* and not 1 of filter_optional_*)
 falsepositives:
     - Likely

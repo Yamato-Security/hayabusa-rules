@@ -22,14 +22,29 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - \Microsoft\Windows\CurrentVersion\AppModelUnlock
-            - \Policies\Microsoft\Windows\Appx\
-        ObjectName|endswith:
-            - \AllowAllTrustedApps
-            - \AllowDevelopmentWithoutDevLicense
-        NewValue: DWORD (0x00000001)
+        - ObjectName|contains: \Microsoft\Windows\CurrentVersion\AppModelUnlock
+          ObjectValueName:
+              - AllowAllTrustedApps
+              - AllowDevelopmentWithoutDevLicense
+          NewValueType: '%%1876'
+          NewValue: '1'
+        - ObjectName|endswith: \Microsoft\Windows\CurrentVersion
+          ObjectValueName|startswith: AppModelUnlock
+          ObjectValueName:
+              - AllowAllTrustedApps
+              - AllowDevelopmentWithoutDevLicense
+          NewValueType: '%%1876'
+          NewValue: '1'
+        - ObjectName|re: (?i)\\Policies\\Microsoft\\Windows\\Appx(?:\\|$)
+          ObjectValueName:
+              - AllowAllTrustedApps
+              - AllowDevelopmentWithoutDevLicense
+          NewValueType: '%%1876'
+          NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Unknown

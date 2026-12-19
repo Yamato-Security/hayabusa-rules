@@ -22,12 +22,21 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_debug:
-        ObjectName|contains: Classes\ActivatableClasses\Package\Microsoft.
-        ObjectName|endswith: \DebugPath
+        - ObjectName|contains: Classes\ActivatableClasses\Package\Microsoft.
+          ObjectValueName: DebugPath
+        - ObjectName|endswith: Classes\ActivatableClasses\Package
+          ObjectValueName|startswith: Microsoft.
+          ObjectValueName: DebugPath
     selection_default:
-        ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\PackagedAppXDebug\Microsoft.
-        ObjectName|endswith: \(Default)
+        - ObjectName|contains: \Software\Microsoft\Windows\CurrentVersion\PackagedAppXDebug\Microsoft.
+          ObjectValueName: ''
+        - ObjectName|endswith: \Software\Microsoft\Windows\CurrentVersion\PackagedAppXDebug
+          ObjectValueName|startswith: Microsoft.
+          ObjectValueName: ''
     condition: registry_set and (1 of selection_*)
 falsepositives:
     - Unknown

@@ -27,13 +27,23 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains:
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders
-            - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders
-        ObjectName|endswith:
-            - \Common Startup
-            - \Startup
+        - ObjectName|contains:
+              - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders
+              - SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders
+          ObjectValueName:
+              - Common Startup
+              - Startup
+        - ObjectName|endswith: SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer
+          ObjectValueName|startswith:
+              - User Shell Folders
+              - Shell Folders
+          ObjectValueName:
+              - Common Startup
+              - Startup
     filter_main_details_null:
         NewValue: null
     filter_main_programdata_startup:

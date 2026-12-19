@@ -21,9 +21,14 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: System\CurrentControlSet\Control\Terminal Server\fAllowToGetHelp
-        NewValue: DWORD (0x00000001)
+        ObjectName|re: (?i)System\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control\\Terminal Server$
+        ObjectValueName: fAllowToGetHelp
+        NewValueType: '%%1876'
+        NewValue: '1'
     condition: registry_set and selection
 falsepositives:
     - Legitimate use of the feature (alerts should be investigated either way)

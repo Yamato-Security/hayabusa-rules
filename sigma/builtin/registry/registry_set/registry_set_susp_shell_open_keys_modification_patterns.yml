@@ -24,8 +24,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|contains: \shell\open\command\
+        ObjectName|re: (?i)\\shell\\open\\command(?:\\|$)
         NewValue|contains:
             - \$Recycle.Bin\
             - \AppData\Local\Temp\

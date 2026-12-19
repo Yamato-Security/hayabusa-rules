@@ -31,36 +31,57 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains:
-            - \SOFTWARE\Microsoft\Windows Defender\
-            - \SOFTWARE\Policies\Microsoft\Windows Defender Security Center\
-            - \SOFTWARE\Policies\Microsoft\Windows Defender\
+        ObjectName|re:
+            - (?i)\\SOFTWARE\\Microsoft\\Windows Defender(?:\\|$)
+            - (?i)\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center(?:\\|$)
+            - (?i)\\SOFTWARE\\Policies\\Microsoft\\Windows Defender(?:\\|$)
     selection_dword_1:
-        ObjectName|endswith:
-            - \DisableAntiSpyware
-            - \DisableAntiVirus
-            - \DisableBehaviorMonitoring
-            - \DisableBlockAtFirstSeen
-            - \DisableEnhancedNotifications
-            - \DisableIntrusionPreventionSystem
-            - \DisableIOAVProtection
-            - \DisableOnAccessProtection
-            - \DisableRealtimeMonitoring
-            - \DisableScanOnRealtimeEnable
-            - \DisableScriptScanning
-        NewValue: DWORD (0x00000001)
+        ObjectValueName:
+            - DisableAntiSpyware
+            - DisableAntiVirus
+            - DisableBehaviorMonitoring
+            - DisableBlockAtFirstSeen
+            - DisableEnhancedNotifications
+            - DisableIntrusionPreventionSystem
+            - DisableIOAVProtection
+            - DisableOnAccessProtection
+            - DisableRealtimeMonitoring
+            - DisableScanOnRealtimeEnable
+            - DisableScriptScanning
+        NewValueType: '%%1876'
+        NewValue: '1'
     selection_dword_0:
-        ObjectName|endswith:
-            - \DisallowExploitProtectionOverride
-            - \Features\TamperProtection
-            - \MpEngine\MpEnablePus
-            - \PUAProtection
-            - \Signature Update\ForceUpdateFromMU
-            - \SpyNet\SpynetReporting
-            - \SpyNet\SubmitSamplesConsent
-            - \Windows Defender Exploit Guard\Controlled Folder Access\EnableControlledFolderAccess
-        NewValue: DWORD (0x00000000)
+        - ObjectValueName:
+              - DisallowExploitProtectionOverride
+              - PUAProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Features
+          ObjectValueName: TamperProtection
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \MpEngine
+          ObjectValueName: MpEnablePus
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Signature Update
+          ObjectValueName: ForceUpdateFromMU
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \SpyNet
+          ObjectValueName:
+              - SpynetReporting
+              - SubmitSamplesConsent
+          NewValueType: '%%1876'
+          NewValue: '0'
+        - ObjectName|endswith: \Windows Defender Exploit Guard\Controlled Folder Access
+          ObjectValueName: EnableControlledFolderAccess
+          NewValueType: '%%1876'
+          NewValue: '0'
     filter_optional_symantec:
         ProcessName|startswith: C:\Program Files\Symantec\Symantec Endpoint Protection\
         ProcessName|endswith: \sepWscSvc64.exe

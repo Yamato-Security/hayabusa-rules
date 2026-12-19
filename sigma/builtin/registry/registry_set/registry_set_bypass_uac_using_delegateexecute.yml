@@ -22,9 +22,13 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith: \open\command\DelegateExecute
-        NewValue: (Empty)
+        ObjectName|endswith: \open\command
+        ObjectValueName: DelegateExecute
+        NewValue: ''
     condition: registry_set and selection
 falsepositives:
     - Unknown

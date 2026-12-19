@@ -20,8 +20,11 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection_main:
-        ObjectName|contains: \Environment\
+        ObjectName|re: (?i)\\Environment(?:\\|$)
     selection_details:
         - NewValue:
               - powershell

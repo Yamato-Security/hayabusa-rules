@@ -25,40 +25,79 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     system_control_base:
-        ObjectName|contains: \SYSTEM\CurrentControlSet\Control
+        - ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})\\Control
+        - ObjectName|re: (?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet[0-9]{3})$
+          ObjectValueName|startswith: Control
     system_control_keys:
-        ObjectName|contains:
-            - \Terminal Server\WinStations\RDP-Tcp\InitialProgram
-            - \Terminal Server\Wds\rdpwd\StartupPrograms
-            - \SecurityProviders\SecurityProviders
-            - \SafeBoot\AlternateShell
-            - \Print\Providers
-            - \Print\Monitors
-            - \NetworkProvider\Order
-            - \Lsa\Notification Packages
-            - \Lsa\Authentication Packages
-            - \BootVerificationProgram\ImagePath
+        - ObjectName|contains:
+              - \Terminal Server\WinStations\RDP-Tcp\InitialProgram
+              - \Terminal Server\Wds\rdpwd\StartupPrograms
+              - \SecurityProviders\SecurityProviders
+              - \SafeBoot\AlternateShell
+              - \Print\Providers
+              - \Print\Monitors
+              - \NetworkProvider\Order
+              - \Lsa\Notification Packages
+              - \Lsa\Authentication Packages
+              - \BootVerificationProgram\ImagePath
+        - ObjectName|endswith: \Terminal Server\WinStations\RDP-Tcp
+          ObjectValueName|startswith: InitialProgram
+        - ObjectName|endswith: \Terminal Server\Wds\rdpwd
+          ObjectValueName|startswith: StartupPrograms
+        - ObjectName|endswith: \SecurityProviders
+          ObjectValueName|startswith: SecurityProviders
+        - ObjectName|endswith: \SafeBoot
+          ObjectValueName|startswith: AlternateShell
+        - ObjectName|endswith: \Print
+          ObjectValueName|startswith:
+              - Providers
+              - Monitors
+        - ObjectName|endswith: \NetworkProvider
+          ObjectValueName|startswith: Order
+        - ObjectName|endswith: \Lsa
+          ObjectValueName|startswith:
+              - Notification Packages
+              - Authentication Packages
+        - ObjectName|endswith: \BootVerificationProgram
+          ObjectValueName|startswith: ImagePath
     filter_empty:
-        NewValue: (Empty)
+        NewValue: ''
     filter_cutepdf:
-        ProcessName: C:\Windows\System32\spoolsv.exe
-        ObjectName|contains: \Print\Monitors\CutePDF Writer Monitor
-        NewValue:
-            - cpwmon64_v40.dll
-            - CutePDF Writer
+        - ObjectName|contains: \Print\Monitors\CutePDF Writer Monitor
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          NewValue:
+              - cpwmon64_v40.dll
+              - CutePDF Writer
+        - ObjectName|endswith: \Print\Monitors
+          ObjectValueName|startswith: CutePDF Writer Monitor
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          NewValue:
+              - cpwmon64_v40.dll
+              - CutePDF Writer
     filter_onenote:
-        ProcessName: C:\Windows\System32\spoolsv.exe
-        ObjectName|contains: Print\Monitors\Appmon\Ports\Microsoft.Office.OneNote_
-        SubjectUserName|contains: # covers many language settings
-            - AUTHORI
-            - AUTORI
+        - ObjectName|contains: Print\Monitors\Appmon\Ports\Microsoft.Office.OneNote_
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          SubjectUserName|contains: # covers many language settings
+              - AUTHORI
+              - AUTORI
+        - ObjectName|endswith: Print\Monitors\Appmon\Ports
+          ObjectValueName|startswith: Microsoft.Office.OneNote_
+          ProcessName: C:\Windows\System32\spoolsv.exe
+          SubjectUserName|contains: # covers many language settings
+              - AUTHORI
+              - AUTORI
     filter_poqexec:
+        ObjectName|endswith: \NetworkProvider\Order
+        ObjectValueName: ProviderOrder
         ProcessName: C:\Windows\System32\poqexec.exe
-        ObjectName|endswith: \NetworkProvider\Order\ProviderOrder
     filter_realvnc:
+        ObjectName|endswith: \Print\Monitors\MONVNC
+        ObjectValueName: Driver
         ProcessName: C:\Windows\System32\spoolsv.exe
-        ObjectName|endswith: \Print\Monitors\MONVNC\Driver
         NewValue: VNCpm.dll
     condition: registry_set and (all of system_control_* and not 1 of filter_*)
 falsepositives:

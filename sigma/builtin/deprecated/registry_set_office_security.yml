@@ -22,11 +22,16 @@ detection:
     registry_set:
         EventID: 4657
         Channel: Security
+        OperationType:
+            - '%%1904'
+            - '%%1905'
     selection:
-        ObjectName|endswith:
-            - \Security\Trusted Documents\TrustRecords
-            - \Security\AccessVBOM
-            - \Security\VBAWarnings
+        - ObjectName|endswith: \Security\Trusted Documents
+          ObjectValueName: TrustRecords
+        - ObjectName|endswith: \Security
+          ObjectValueName:
+              - AccessVBOM
+              - VBAWarnings
     condition: registry_set and selection
 falsepositives:
     - Valid Macros and/or internal documents
