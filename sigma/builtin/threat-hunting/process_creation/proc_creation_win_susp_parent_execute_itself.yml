@@ -25,7 +25,7 @@ detection:
         EventID: 4688
         Channel: Security
     selection:
-        NewProcessName|fieldref: ParentImage
+        NewProcessName|fieldref: ParentProcessName
     filter_main_path:
         NewProcessName|startswith:
             - C:\Program Files\
