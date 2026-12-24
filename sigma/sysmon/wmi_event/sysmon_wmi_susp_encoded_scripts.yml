@@ -22,10 +22,7 @@ logsource:
     category: wmi_event
 detection:
     wmi_event:
-        EventID:
-            - 19
-            - 20
-            - 21
+        EventID: 20
         Channel: Microsoft-Windows-Sysmon/Operational
     selection_destination:
         Destination|base64offset|contains:
